@@ -7,44 +7,85 @@
 body{margin:0;font-family:Arial;background:#0f0f1a;color:white;display:flex;flex-direction:column;height:100vh}
 header{padding:16px;text-align:center;background:#1a1a2e;font-size:22px;font-weight:bold}
 #chat{flex:1;overflow-y:auto;padding:15px}
-.msg{max-width:80%;padding:10px 14px;margin:8px 0;border-radius:16px;line-height:1.4;white-space:pre-wrap}
+.msg{max-width:85%;padding:10px 14px;margin:8px 0;border-radius:16px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
 .me{background:#6c3ce9;margin-left:auto}
 .bot{background:#25253d}
+a{color:#8ab4ff}
 #box{display:flex;padding:10px;background:#1a1a2e;gap:8px}
 input{flex:1;padding:12px;border:none;border-radius:20px;font-size:16px}
-button{padding:12px 18px;border:none;border-radius:20px;background:#6c3ce9;color:white;font-size:16px}
+button{padding:12px 18px;border:none;border-radius:20px;background:#6c3ce9;color:white}
 </style>
 </head>
 <body>
 <header>⭐ Starlx AI</header>
-<div id="chat"><div class="msg bot">Hello! I be Starlx AI. Ask me anything.</div></div>
-<div id="box">
-<input id="inp" placeholder="Ask Starlx...">
-<button onclick="send()">Send</button>
-</div>
+<div id="chat"><div class="msg bot">Hello! Ask me anything, I go search web collect answer + links.</div></div>
+<div id="box"><input id="inp" placeholder="Ask Starlx..."><button onclick="send()">Send</button></div>
 <script>
-let history=[];
-async function send(){
-  let inp=document.getElementById('inp');
-  let text=inp.value.trim(); if(!text)return;
-  add(text,'me'); inp.value='';
-  let wait=add('Starlx dey think...','bot');
+let learned=JSON.parse(localStorage.getItem('starlx')||'{}');
+
+async function searchWeb(q){
+  let topic=q.replace(/^(who is|who be|what is|what be|tell me about|explain)\s+/i,'').replace(/\?/g,'').trim();
+  let results=[];
   try{
-    let prompt="You are Starlx AI, a friendly smart assistant. Answer clearly and briefly. User: "+text;
-    let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
-    let ans=await r.text();
-    wait.textContent=ans;
-  }catch(e){
-    wait.textContent="Network wahala. Check your data, try again.";
+    let s=await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srsearch="+encodeURIComponent(topic));
+    let sj=await s.json();
+    if(sj.query.search.length){
+      let title=sj.query.search[0].title;
+      let r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title));
+      let j=await r.json();
+      if(j.extract) results.push(j.extract);
+    }
+  }catch(e){}
+  try{
+    let url="https://html.duckduckgo.com/html/?q="+encodeURIComponent(topic);
+    let r=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(url));
+    let html=await r.text();
+    let doc=new DOMParser().parseFromString(html,'text/html');
+    let links=[];
+    doc.querySelectorAll('.result').forEach((it,i)=>{
+      if(i>=5)return;
+      let a=it.querySelector('.result__a');
+      let sn=it.querySelector('.result__snippet');
+      if(a) links.push((i+1)+". "+a.textContent.trim()+"\n"+(sn?sn.textContent.trim():'')+"\n"+a.href);
+    });
+    if(links.length) results.push("🔗 From websites:\n\n"+links.join("\n\n"));
+  }catch(e){}
+  results.push("🔍 Open for Google:\nhttps://www.google.com/search?q="+encodeURIComponent(topic));
+  return results.join("\n\n");
+}
+
+async function reply(qRaw){
+  let q=qRaw.toLowerCase().trim();
+  if(q.startsWith('learn:')){
+    let p=q.slice(6).split('=');
+    if(p.length==2){learned[p[0].trim()]=p[1].trim();localStorage.setItem('starlx',JSON.stringify(learned));return "I don learn am! Ask me again.";}
+    return "Use am like: learn: question = answer";
   }
+  if(learned[q]) return learned[q];
+  if(/^[\d\s\+\-\*\/\.\(\)]+$/.test(q)&&/[\+\-\*\/]/.test(q)) return q+" = "+eval(q);
+  if(/^(hi|hello|hey)/.test(q)) return "Hello! Wetin you wan make I search?";
+  if(q.includes('how are you')||q.includes('how far')) return "I dey fine! You nko?";
+  if(q.includes('time')) return "Time now be "+new Date().toLocaleTimeString();
+  if(q.includes('date')||q.includes('today')) return "Today be "+new Date().toDateString();
+  if(q.includes('your name')) return "My name be Starlx AI ⭐";
+  if(q.includes('who made you')||q.includes('who created you')) return "Na Ampem Wilson create me.";
+  if(q.includes('joke')) return "Why computer no dey hungry? Because e don chop byte 😂";
+  if(q.includes('thank')) return "You welcome!";
+  if(q.includes('bye')) return "Bye bye! Come back soon.";
+  return await searchWeb(qRaw);
+}
+
+async function send(){
+  let inp=document.getElementById('inp'),t=inp.value.trim();if(!t)return;
+  add(t,'me');inp.value='';
+  let wait=add('I dey search web... 🔍','bot');
+  setText(wait,await reply(t));
+}
+function setText(el,t){
+  el.innerHTML=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>');
   document.getElementById('chat').scrollTop=999999;
 }
-function add(t,c){
-  let d=document.createElement('div');
-  d.className='msg '+c; d.textContent=t;
-  document.getElementById('chat').appendChild(d);
-  return d;
-}
+function add(t,c){let d=document.createElement('div');d.className='msg '+c;setText(d,t);document.getElementById('chat').appendChild(d);return d;}
 document.getElementById('inp').addEventListener('keydown',e=>{if(e.key=='Enter')send()});
 </script>
 </body>
