@@ -8,43 +8,83 @@
 header{padding:14px;text-align:center;background:#1a1a2e;font-size:22px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
 header button{background:#25253d;color:white;border:none;border-radius:12px;padding:8px 10px}
 #chat{flex:1;overflow-y:auto;padding:15px}
-.msg{max-width:85%;padding:11px 14px;margin:8px 0;border-radius:18px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.msg{max-width:88%;padding:11px 14px;margin:8px 0;border-radius:18px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 .me{background:linear-gradient(135deg,#6c3ce9,#9b5cff);margin-left:auto}
 .bot{background:#25253d}
-.msg img{width:100%;border-radius:12px;margin-top:8px}
+.msg img,.msg iframe{width:100%;border-radius:12px;margin-top:8px;border:none}
+.msg iframe{height:280px}
 a{color:#8ab4ff}
 #box{display:flex;padding:10px;background:#1a1a2e;gap:7px}
 input{flex:1;padding:12px;border:none;border-radius:20px;font-size:16px;min-width:0}
-#box button{padding:12px 14px;border:none;border-radius:20px;background:#6c3ce9;color:white;font-size:16px}
+#box button{padding:12px 13px;border:none;border-radius:20px;background:#6c3ce9;color:white;font-size:16px}
 </style>
 </head>
 <body>
 <header><button onclick="clearChat()">🗑️</button><span>⭐ Starlx AI</span><button id="voiceBtn" onclick="toggleVoice()">🔇</button></header>
 <div id="chat"></div>
-<div id="box"><button onclick="mic()">🎤</button><input id="inp" placeholder="Ask Starlx..."><button onclick="send()">Send</button></div>
+<div id="box"><button onclick="mic()">🎤</button><button onclick="askLocation()">📍</button><input id="inp" placeholder="Ask Starlx..."><button onclick="send()">Send</button></div>
 <script>
 let learned=JSON.parse(localStorage.getItem('starlx')||'{}');
 let chatHist=JSON.parse(localStorage.getItem('starlxChat')||'[]');
-let voiceOn=false;
+let voiceOn=false,myPos=null;
 function toggleVoice(){voiceOn=!voiceOn;document.getElementById('voiceBtn').textContent=voiceOn?'🔊':'🔇';if(!voiceOn)speechSynthesis.cancel();}
 function speak(t){if(voiceOn)speechSynthesis.speak(new SpeechSynthesisUtterance(t.replace(/https?:\/\/\S+/g,'').slice(0,300)));}
 function mic(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Mic no dey work, use Chrome');let r=new R();r.lang='en-GH';r.onresult=function(e){document.getElementById('inp').value=e.results[0][0].transcript;send();};r.start();}
 function fetchT(url,ms){ms=ms||6000;let c=new AbortController();setTimeout(function(){c.abort();},ms);return fetch(url,{signal:c.signal});}
+function getPos(){
+  return new Promise(function(res,rej){
+    if(myPos)return res(myPos);
+    if(!navigator.geolocation)return rej('No location for this browser');
+    navigator.geolocation.getCurrentPosition(function(p){myPos={lat:p.coords.latitude,lng:p.coords.longitude};res(myPos);},function(){rej('You no allow location. Tap Allow when browser ask.');},{enableHighAccuracy:true,timeout:10000});
+  });
+}
+async function placeName(pos){
+  try{let r=await fetchT("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+pos.lat+"&longitude="+pos.lng+"&localityLanguage=en");let j=await r.json();return [j.locality,j.city,j.principalSubdivision,j.countryName].filter(Boolean).join(', ');}catch(e){return '';}
+}
+async function askLocation(){
+  let wait=add('I dey find your location... 📍','bot',false);
+  try{let pos=await getPos(),name=await placeName(pos);
+    let txt="📍 You dey here:\n"+(name||'Unknown place')+"\n"+pos.lat.toFixed(5)+", "+pos.lng.toFixed(5)+"\n\n🗺️ Open for Google Maps:\nhttps://www.google.com/maps?q="+pos.lat+","+pos.lng;
+    setText(wait,txt,'',pos.lat+","+pos.lng);save(txt,'bot','',pos.lat+","+pos.lng);
+  }catch(e){setText(wait,''+e);}
+}
+async function mapReply(qRaw){
+  let q=qRaw.toLowerCase();
+  if(q.includes('where am i')||q.includes('my location')||q.includes('where i dey')){
+    let pos=await getPos(),name=await placeName(pos);
+    return{text:"📍 You dey here:\n"+(name||'Unknown place')+"\n"+pos.lat.toFixed(5)+", "+pos.lng.toFixed(5)+"\n\n🗺️ Google Maps:\nhttps://www.google.com/maps?q="+pos.lat+","+pos.lng,map:pos.lat+","+pos.lng};
+  }
+  if(q.includes('near me')||q.includes('nearby')||q.includes('closest')){
+    let place=cleanTopic(qRaw.replace(/near me|nearby|closest/gi,''));
+    let pos=await getPos();
+    let search=place+" near "+pos.lat+","+pos.lng;
+    return{text:"📍 "+place+" near you:\n\n🗺️ Open list for Google Maps:\nhttps://www.google.com/maps/search/"+encodeURIComponent(place)+"/@"+pos.lat+","+pos.lng+",15z",map:search};
+  }
+  let dest='';
+  if(q.includes('directions to'))dest=qRaw.slice(q.indexOf('directions to')+13).trim();
+  else if(q.includes('how to get to'))dest=qRaw.slice(q.indexOf('how to get to')+13).trim();
+  else if(q.includes('map of'))dest=qRaw.slice(q.indexOf('map of')+6).trim();
+  else if(q.includes('show me map'))dest=cleanTopic(qRaw.replace(/show me map/gi,''));
+  if(dest){
+    let link="https://www.google.com/maps/search/"+encodeURIComponent(dest);
+    try{let pos=await getPos();link="https://www.google.com/maps/dir/"+pos.lat+","+pos.lng+"/"+encodeURIComponent(dest);}catch(e){}
+    return{text:"🗺️ "+dest+"\n\n🧭 Directions from your location:\n"+link,map:dest};
+  }
+  return null;
+}
 function cleanTopic(q){
   let t=' '+q.toLowerCase().replace(/\?/g,'')+' ';
-  let phrases=['i want','i need','please','give me','show me','send me','tell me about','tell me','who is','who be','what is','what be','picture of','pictures of','photo of','photos of','image of','images of','a picture','the picture','a photo','an image','want','search for','look for','explain','about'];
+  let phrases=['i want','i need','please','give me','show me','send me','tell me about','tell me','who is','who be','what is','what be','picture of','pictures of','photo of','photos of','image of','images of','a picture','the picture','a photo','an image','want','search for','look for','explain','about','find'];
   for(let i=0;i<3;i++)phrases.forEach(function(p){t=t.split(' '+p+' ').join(' ');});
   return t.trim().replace(/\s+/g,' ')||q;
 }
 async function searchWeb(q){
-  let topic=cleanTopic(q);
-  let results=[],img='';
+  let topic=cleanTopic(q),results=[],img='';
   try{
     let s=await fetchT("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srsearch="+encodeURIComponent(topic));
     let sj=await s.json();
     if(sj.query.search.length){
-      let title=sj.query.search[0].title;
-      let r=await fetchT("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title));
+      let r=await fetchT("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(sj.query.search[0].title));
       let j=await r.json();
       if(j.extract)results.push("⭐ "+j.title+"\n\n"+j.extract);
       if(j.thumbnail)img=j.thumbnail.source;
@@ -53,22 +93,22 @@ async function searchWeb(q){
   try{
     let url="https://html.duckduckgo.com/html/?q="+encodeURIComponent(topic);
     let r=await fetchT("https://api.allorigins.win/raw?url="+encodeURIComponent(url));
-    let doc=new DOMParser().parseFromString(await r.text(),'text/html');
-    let links=[];
+    let doc=new DOMParser().parseFromString(await r.text(),'text/html'),links=[];
     doc.querySelectorAll('.result').forEach(function(it,i){if(i>=5)return;let a=it.querySelector('.result__a'),sn=it.querySelector('.result__snippet');if(a)links.push((i+1)+". "+a.textContent.trim()+"\n"+(sn?sn.textContent.trim():'')+"\n"+a.href);});
     if(links.length)results.push("🔗 From websites:\n\n"+links.join("\n\n"));
   }catch(e){}
   if(!results.length)results.push("I no fit collect answer quick, check links:");
   results.push("🔍 Google:\nhttps://www.google.com/search?q="+encodeURIComponent(topic));
   results.push("🖼️ Google Images:\nhttps://www.google.com/search?tbm=isch&q="+encodeURIComponent(topic));
-  return {text:results.join("\n\n"),img:img};
+  return{text:results.join("\n\n"),img:img};
 }
 async function reply(qRaw){
   let q=qRaw.toLowerCase().trim();
   if(q.startsWith('learn:')){let p=q.slice(6).split('=');if(p.length==2){learned[p[0].trim()]=p[1].trim();localStorage.setItem('starlx',JSON.stringify(learned));return{text:"I don learn am!"};}}
   if(learned[q])return{text:learned[q]};
+  let m=await mapReply(qRaw);if(m)return m;
   if(/^[\d\s\+\-\*\/\.\(\)]+$/.test(q)&&/[\+\-\*\/]/.test(q))return{text:q+" = "+eval(q)};
-  if(/^(hi|hello|hey)/.test(q))return{text:"Hello! Wetin you wan make I search?"};
+  if(/^(hi|hello|hey)/.test(q))return{text:"Hello! Ask me, or tap 📍 make I show your location."};
   if(q.includes('how are you')||q.includes('how far'))return{text:"I dey fine! You nko?"};
   if(q.includes('time'))return{text:"Time now be "+new Date().toLocaleTimeString()};
   if(q.includes('your name'))return{text:"My name be Starlx AI ⭐"};
@@ -81,19 +121,21 @@ async function reply(qRaw){
 async function send(){
   let inp=document.getElementById('inp'),t=inp.value.trim();if(!t)return;
   add(t,'me',true);inp.value='';
-  let wait=add('I dey search web... 🔍','bot',false);
-  try{let a=await reply(t);setText(wait,a.text,a.img);save(a.text,'bot',a.img);speak(a.text);}
-  catch(e){setText(wait,"Network wahala, try again.");}
+  let wait=add('I dey work... 🔍','bot',false);
+  try{let a=await reply(t);setText(wait,a.text,a.img,a.map);save(a.text,'bot',a.img,a.map);speak(a.text);}
+  catch(e){setText(wait,''+e);}
 }
-function save(t,c,img){chatHist.push({t:t,c:c,img:img||''});localStorage.setItem('starlxChat',JSON.stringify(chatHist.slice(-50)));}
-function setText(el,t,img){
-  el.innerHTML=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>')+(img?'<img src="'+img+'">':'');
+function save(t,c,img,map){chatHist.push({t:t,c:c,img:img||'',map:map||''});localStorage.setItem('starlxChat',JSON.stringify(chatHist.slice(-50)));}
+function setText(el,t,img,map){
+  el.innerHTML=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>')
+  +(img?'<img src="'+img+'">':'')
+  +(map?'<iframe src="https://maps.google.com/maps?q='+encodeURIComponent(map)+'&output=embed"></iframe>':'');
   document.getElementById('chat').scrollTop=999999;
 }
-function add(t,c,doSave,img){let d=document.createElement('div');d.className='msg '+c;setText(d,t,img);document.getElementById('chat').appendChild(d);if(doSave)save(t,c,img);return d;}
+function add(t,c,doSave,img,map){let d=document.createElement('div');d.className='msg '+c;setText(d,t,img,map);document.getElementById('chat').appendChild(d);if(doSave)save(t,c,img,map);return d;}
 function clearChat(){chatHist=[];localStorage.removeItem('starlxChat');document.getElementById('chat').innerHTML='';add('Chat don clear. Ask me anything ⭐','bot',true);}
-if(chatHist.length)chatHist.forEach(function(m){add(m.t,m.c,false,m.img);});
-else add('Hello! Ask me anything, I go search web collect answer + links + picture. Tap 🔊 make I talk, 🎤 make you talk.','bot',true);
+if(chatHist.length)chatHist.forEach(function(m){add(m.t,m.c,false,m.img,m.map);});
+else add('Hello! Ask me anything. Tap 📍 for your location, or ask: restaurants near me, directions to Accra Mall, map of Kumasi.','bot',true);
 document.getElementById('inp').addEventListener('keydown',function(e){if(e.key=='Enter')send();});
 </script>
 </body>
