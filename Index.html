@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starlx AI</title>
+<style>body{background:#050510;color:#fff;font-family:Arial;text-align:center;padding:20px}
+#orb{width:160px;height:160px;border-radius:50%;margin:40px auto;background:radial-gradient(circle,#00d4ff,#6a3de8);box-shadow:0 0 60px #6a3de8}
+button,input{padding:14px;border-radius:30px;border:0;font-size:16px}input{width:60%}
+#log{text-align:left;max-width:600px;margin:20px auto;line-height:1.5}</style></head>
+<body><h1>STARLX AI</h1><div id="orb"></div><p id="status">Boss, I dey ready.</p>
+<input id="cmd" placeholder="Talk to Starlx..."><button onclick="run(cmd.value)">Send</button>
+<button onclick="listen()">🎤</button><div id="log"></div>
+<script>
+const log=document.getElementById('log'),status=document.getElementById('status');
+function say(t){log.innerHTML+='<p><b>Starlx:</b> '+t+'</p>';status.textContent=t;
+let u=new SpeechSynthesisUtterance(t);u.lang='en-GH';speechSynthesis.speak(u)}
+function run(c){if(!c)return;log.innerHTML+='<p><b>You:</b> '+c+'</p>';c=c.toLowerCase();
+if(c.includes('youtube')){say('Opening YouTube');window.open('https://youtube.com/results?search_query='+encodeURIComponent(c.replace(/.*youtube/,'')))}
+else if(c.includes('whatsapp')){say('Opening WhatsApp');window.open('https://wa.me/')}
+else if(c.includes('search')||c.includes('google')){say('Searching');window.open('https://google.com/search?q='+encodeURIComponent(c.replace(/search|google/g,'')))}
+else if(c.includes('time'))say('Time be '+new Date().toLocaleTimeString());
+else if(c.includes('date'))say('Today be '+new Date().toDateString());
+else if(c.includes('note')){localStorage.note=c;say('Note saved, boss')}
+else if(c.includes('my note'))say(localStorage.note||'No note yet');
+else if(c.includes('remind')){let m=parseInt(c.match(/\d+/)?.[0]||1);say('Okay, reminder in '+m+' minute');setTimeout(()=>say('Boss, reminder time reach!'),m*60000)}
+else if(c.includes('hello')||c.includes('hi'))say('How far boss. Starlx dey here. I am already here.');
+else say('I hear you boss: '+c)}
+function listen(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R)return say('Voice no work here, type am');
+let r=new R();r.lang='en-GH';r.onresult=e=>run(e.results[0][0].transcript);r.start();status.textContent='I dey listen...'}
+</script></body></html>
