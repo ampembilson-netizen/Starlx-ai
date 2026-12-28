@@ -22,23 +22,26 @@ button{padding:12px 18px;border:none;border-radius:20px;background:#6c3ce9;color
 <div id="box"><input id="inp" placeholder="Ask Starlx..."><button onclick="send()">Send</button></div>
 <script>
 let learned=JSON.parse(localStorage.getItem('starlx')||'{}');
-
+function fetchT(url,ms=6000){
+  let c=new AbortController();setTimeout(()=>c.abort(),ms);
+  return fetch(url,{signal:c.signal});
+}
 async function searchWeb(q){
-  let topic=q.replace(/^(who is|who be|what is|what be|tell me about|explain)\s+/i,'').replace(/\?/g,'').trim();
+  let topic=q.toLowerCase().replace(/^(who's|who is|who be|what's|what is|what be|tell me about|explain)\s+(the\s+)?/,'').replace(/\?/g,'').trim();
   let results=[];
   try{
-    let s=await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srsearch="+encodeURIComponent(topic));
+    let s=await fetchT("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srsearch="+encodeURIComponent(topic));
     let sj=await s.json();
     if(sj.query.search.length){
       let title=sj.query.search[0].title;
-      let r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title));
+      let r=await fetchT("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title));
       let j=await r.json();
       if(j.extract) results.push(j.extract);
     }
   }catch(e){}
   try{
     let url="https://html.duckduckgo.com/html/?q="+encodeURIComponent(topic);
-    let r=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(url));
+    let r=await fetchT("https://api.allorigins.win/raw?url="+encodeURIComponent(url),6000);
     let html=await r.text();
     let doc=new DOMParser().parseFromString(html,'text/html');
     let links=[];
@@ -50,15 +53,16 @@ async function searchWeb(q){
     });
     if(links.length) results.push("🔗 From websites:\n\n"+links.join("\n\n"));
   }catch(e){}
-  results.push("🔍 Open for Google:\nhttps://www.google.com/search?q="+encodeURIComponent(topic));
+  if(!results.length) results.push("I no fit collect answer quick, but check links below:");
+  results.push("🔍 Google:\nhttps://www.google.com/search?q="+encodeURIComponent(topic));
+  results.push("🦆 DuckDuckGo:\nhttps://duckduckgo.com/?q="+encodeURIComponent(topic));
   return results.join("\n\n");
 }
-
 async function reply(qRaw){
   let q=qRaw.toLowerCase().trim();
   if(q.startsWith('learn:')){
     let p=q.slice(6).split('=');
-    if(p.length==2){learned[p[0].trim()]=p[1].trim();localStorage.setItem('starlx',JSON.stringify(learned));return "I don learn am! Ask me again.";}
+    if(p.length==2){learned[p[0].trim()]=p[1].trim();localStorage.setItem('starlx',JSON.stringify(learned));return "I don learn am!";}
     return "Use am like: learn: question = answer";
   }
   if(learned[q]) return learned[q];
@@ -66,20 +70,18 @@ async function reply(qRaw){
   if(/^(hi|hello|hey)/.test(q)) return "Hello! Wetin you wan make I search?";
   if(q.includes('how are you')||q.includes('how far')) return "I dey fine! You nko?";
   if(q.includes('time')) return "Time now be "+new Date().toLocaleTimeString();
-  if(q.includes('date')||q.includes('today')) return "Today be "+new Date().toDateString();
   if(q.includes('your name')) return "My name be Starlx AI ⭐";
   if(q.includes('who made you')||q.includes('who created you')) return "Na Ampem Wilson create me.";
   if(q.includes('joke')) return "Why computer no dey hungry? Because e don chop byte 😂";
   if(q.includes('thank')) return "You welcome!";
-  if(q.includes('bye')) return "Bye bye! Come back soon.";
+  if(q.includes('bye')) return "Bye bye!";
   return await searchWeb(qRaw);
 }
-
 async function send(){
   let inp=document.getElementById('inp'),t=inp.value.trim();if(!t)return;
   add(t,'me');inp.value='';
   let wait=add('I dey search web... 🔍','bot');
-  setText(wait,await reply(t));
+  try{setText(wait,await reply(t));}catch(e){setText(wait,"Network wahala, try again.");}
 }
 function setText(el,t){
   el.innerHTML=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>');
