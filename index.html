@@ -30,8 +30,14 @@ function toggleVoice(){voiceOn=!voiceOn;document.getElementById('voiceBtn').text
 function speak(t){if(voiceOn)speechSynthesis.speak(new SpeechSynthesisUtterance(t.replace(/https?:\/\/\S+/g,'').slice(0,300)));}
 function mic(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Mic no dey work, use Chrome');let r=new R();r.lang='en-GH';r.onresult=function(e){document.getElementById('inp').value=e.results[0][0].transcript;send();};r.start();}
 function fetchT(url,ms){ms=ms||6000;let c=new AbortController();setTimeout(function(){c.abort();},ms);return fetch(url,{signal:c.signal});}
+function cleanTopic(q){
+  let t=' '+q.toLowerCase().replace(/\?/g,'')+' ';
+  let phrases=['i want','i need','please','give me','show me','send me','tell me about','tell me','who is','who be','what is','what be','picture of','pictures of','photo of','photos of','image of','images of','a picture','the picture','a photo','an image','want','search for','look for','explain','about'];
+  for(let i=0;i<3;i++)phrases.forEach(function(p){t=t.split(' '+p+' ').join(' ');});
+  return t.trim().replace(/\s+/g,' ')||q;
+}
 async function searchWeb(q){
-  let topic=q.toLowerCase().replace(/^(who's|who is|who be|what's|what is|what be|tell me about|explain|show me|picture of|image of)\s+(the\s+)?/,'').replace(/\?/g,'').trim();
+  let topic=cleanTopic(q);
   let results=[],img='';
   try{
     let s=await fetchT("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srsearch="+encodeURIComponent(topic));
@@ -40,7 +46,7 @@ async function searchWeb(q){
       let title=sj.query.search[0].title;
       let r=await fetchT("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title));
       let j=await r.json();
-      if(j.extract)results.push(j.extract);
+      if(j.extract)results.push("⭐ "+j.title+"\n\n"+j.extract);
       if(j.thumbnail)img=j.thumbnail.source;
     }
   }catch(e){}
