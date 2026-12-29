@@ -1,7 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Starlx ⭐ v60</title><meta name="theme-color" content="#0f172a">
+<title>Starlx ⭐ v60</title>
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0f172a;color:#fff;height:100dvh;display:flex;flex-direction:column}
@@ -305,7 +312,6 @@ chemistry:{q:'Acid pH? A)7 B)Above7 C)Below7 D)14',a:'c',e:'Below7'},
 mathematics:{q:'2x+6=14 A)3 B)4 C)5 D)10',a:'b',e:'x=4'}};
 
 async function handle(t){let l=t.toLowerCase().trim();
- // taught replies first, so teach fit override
  for(let k in learned)if(l===k)return addMsg('bot',learned[k]);
  if(pendingSearch&&/^(yes|yeah|search)$/.test(l)){let q=pendingSearch;pendingSearch=null;return gatherAndSummarize(q)}
  if(pendingSearch&&l==='open link'){window.open(pendingSearch,'_blank');pendingSearch=null;return addMsg('bot','🔗 Opened')}
@@ -337,7 +343,12 @@ async function handle(t){let l=t.toLowerCase().trim();
  for(let i=0;i<GIST.length;i++)if(GIST[i][0].test(l))
   return addMsg('bot',pick(GIST[i][1])+(memory.name?' '+memory.name:''));
  brain(t);}
-addMsg('bot','Yo chale ⭐ Starlx v60 🔥\n'+(memory.name?'How far '+memory.name+' 😎 I remember you!':'Tell me: my name is ...'));
+addMsg('bot','Yo chale ⭐ Starlx v60 📱\n'+(memory.name?'How far '+memory.name+' 😎 I remember you!':'Tell me: my name is ...'));
+</script>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js');
+}
 </script>
 </body>
 </html>
