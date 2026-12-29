@@ -3,6 +3,11 @@
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Starlx AI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6c3ce9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Gold_star.svg/192px-Gold_star.svg.png">
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font-family:system-ui,Arial;background:radial-gradient(circle at top,#2a1660,#0f0f1a 60%);color:#fff;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
@@ -25,10 +30,16 @@ input{flex:1;padding:13px;border:1px solid #ffffff22;border-radius:24px;font-siz
 </style>
 </head>
 <body>
-<header><button onclick="clearChat()">🗑️</button><div class="logo"><div class="orb"></div><div>Starlx AI<div class="sub">● Jarvis v19 active</div></div></div><button id="voiceBtn" onclick="startWake()">🎙️</button></header>
+<header><button onclick="clearChat()">🗑️</button><div class="logo"><div class="orb"></div><div>Starlx AI<div class="sub">● Jarvis v20 app</div></div></div><button id="voiceBtn" onclick="startWake()">🎙️</button></header>
 <div id="chat"></div>
 <div id="box"><button onclick="mic()">🎤</button><button onclick="askLocation()">📍</button><input id="inp" placeholder="Talk to Starlx..." autocomplete="off"><button id="sendBtn" onclick="send()">Send</button></div>
 <script>
 let learned=JSON.parse(localStorage.getItem('starlx')||'{}'),chatHist=JSON.parse(localStorage.getItem('starlxChat')||'[]'),notes=JSON.parse(localStorage.getItem('starlxNotes')||'[]'),tasks=JSON.parse(localStorage.getItem('starlxTasks')||'[]'),reminders=JSON.parse(localStorage.getItem('starlxRem')||'[]');
 let myName=localStorage.getItem('starlxName')||'',voiceOn=false,myPos=null,torchStream=null,wakeOn=false;
-function saveAll(){localStorage
+function saveAll(){localStorage.setItem('starlxNotes',JSON.stringify(notes));localStorage.setItem('starlxTasks',JSON.stringify(tasks));localStorage.setItem('starlxRem',JSON.stringify(reminders));}
+function scrollDown(){let c=document.getElementById('chat');setTimeout(()=>c.scrollTop=c.scrollHeight,50);}
+if(window.visualViewport)visualViewport.addEventListener('resize',scrollDown);
+function speak(t){if(voiceOn){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t.replace(/https?:\/\/\S+/g,'').slice(0,350)));}}
+function mic(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Use Chrome');let r=new R();r.lang='en-GH';r.onresult=e=>{document.getElementById('inp').value=e.results[0][0].transcript;send();};r.start();}
+function startWake(){
+ let
