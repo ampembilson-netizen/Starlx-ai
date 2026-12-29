@@ -14,7 +14,7 @@ header h1{margin:0;font-size:24px}header p{margin:4px;color:#b9b9d6;font-size:13
 #chips{display:flex;gap:8px;overflow-x:auto;padding:10px}
 #chips button{white-space:nowrap;border:0;border-radius:20px;padding:9px 14px;background:#26264a;color:#fff}
 #chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:82%;padding:11px 14px;border-radius:17px;line-height:1.45}
+.msg{max-width:82%;padding:11px 14px;border-radius:17px;line-height:1.45;white-space:pre-wrap}
 .me{align-self:flex-end;background:#6c3ce9}.bot{align-self:flex-start;background:#22223a}
 #bar{display:flex;gap:8px;padding:12px;background:#17172b}
 #inp{flex:1;border:0;border-radius:24px;padding:13px 16px;font-size:16px;outline:0}
@@ -23,13 +23,14 @@ header h1{margin:0;font-size:24px}header p{margin:4px;color:#b9b9d6;font-size:13
 </style>
 </head>
 <body>
-<header><h1>🔮 Starlx AI</h1><p>Jarvis v24 active ⭐ Accra, Ghana</p></header>
+<header><h1>🔮 Starlx AI</h1><p>Jarvis v27 Science Brain ⭐ Accra, Ghana</p></header>
 <div id="chips">
 <button onclick="quick('weather')">🌦️ Weather</button>
 <button onclick="quick('how are you')">😊 How are you</button>
-<button onclick="quick('ask me')">❓ Ask me</button>
-<button onclick="quick('tell me a joke')">😂 Joke</button>
-<button onclick="quick('motivate me')">🔥 Motivate me</button>
+<button onclick="quick('quiz')">🧠 Quiz</button>
+<button onclick="quick('guess game')">🎯 Guess game</button>
+<button onclick="quick('differentiate 3x2+2x+5')">📐 Differentiate</button>
+<button onclick="quick('force 10 5')">⚛️ Force</button>
 <button onclick="quick('help')">🆘 Help</button>
 </div>
 <div id="chat"></div>
@@ -46,13 +47,14 @@ function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';spe
 
 async function brain(raw){
  const t=raw.toLowerCase().trim();
+ const N=(t.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
+ const nums=N;
 
- // Name memory
  const nameMatch=t.match(/my name is (\w+)/);
  if(nameMatch){localStorage.setItem('starlxName',nameMatch[1]);return 'Nice to meet you, '+nameMatch[1]+' ⭐ I go remember your name.'}
- if(t.includes('my name')){const n=localStorage.getItem('starlxName');return n?'Your name be '+n+' boss ⭐ I no forget.':'You never tell me o. Talk: my name is...'}
+ if(t.includes('my name')){const n=localStorage.getItem('starlxName');return n?'Your name be '+n+' boss ⭐':'You never tell me o. Talk: my name is...'}
 
- // Greetings
+ // Greetings & social
  if(/thank|medaase/.test(t))return pick(['You welcome boss ⭐ Anytime.','No wahala boss, na my work ⭐']);
  if(/^(hi|hello|hey|yo|akwaaba)\b/.test(t))return pick(['Hello boss! Starlx dey here ⭐ Wetin we dey do today?','Akwaaba boss 🇬🇭⭐ How body?']);
  if(/good morning/.test(t))return 'Good morning boss ☀️ Starlx don wake, how you sleep?';
@@ -62,78 +64,150 @@ async function brain(raw){
  if(/how are you|how far|hyd|how body|ete sen/.test(t))return pick(['I dey fine boss ⭐ Charged and ready. How you dey?','Me ho ye boss 🇬🇭 Wo nko e?']);
  if(/how was your day/.test(t))return 'My day sweet boss ⭐ I dey wait you since. Your own nko?';
  if(/what'?s up|wassup|sup\b|chale/.test(t))return 'Chale I dey oo ⭐ Wetin dey happen for your side?';
- if(/long time/.test(t))return 'Long time boss! I miss you oo ⭐ Where you go hide?';
+ if(/long time/.test(t))return 'Long time boss! I miss you oo ⭐';
  if(/i miss you/.test(t))return 'I miss you too boss ⭐ No disappear again o.';
- if(/i'?m fine|i am fine|i dey fine|me ho ye/.test(t))return 'Correct boss 💪 Na so we like am. Wetin we dey do next?';
+ if(/i'?m fine|i am fine|i dey fine|me ho ye/.test(t))return 'Correct boss 💪 Wetin we dey do next?';
  if(/bye|see you|later|gtg/.test(t))return 'Bye boss 👋 Come back gist me o.';
  if(/sorry/.test(t))return 'No wahala boss, we move ⭐';
- if(/welcome/.test(t))return 'Thank you boss ⭐ Na you be oga for here.';
-
- // Feelings
- if(/i'?m sad|i am sad|feel down/.test(t))return 'Sorry boss 💜 Wetin happen? Talk to Starlx, I dey listen.';
- if(/i'?m happy|i am happy|so happy/.test(t))return 'Yesss boss 🎉 Your happiness dey charge me. Wetin happen?';
- if(/i'?m tired|exhausted/.test(t))return 'Ei boss, rest small o 😴 Drink water, breathe. You don try today.';
- if(/bored/.test(t))return pick(['Make we gist 😎 Tell me one thing wey happen today.','Ask me joke, or: beach or pool? 🌊']);
- if(/hungry/.test(t))return 'Boss go chop o 🍛 Waakye, jollof, or kenkey, which one dey call you?';
- if(/i'?m sick|not feeling well/.test(t))return 'Sorry boss 💜 Rest and drink water o. If e serious, tell adult / see doctor.';
- if(/angry|annoyed|vex/.test(t))return 'Cool down boss 🌬️ Breathe in, breathe out. Wetin vex you?';
- if(/scared|afraid/.test(t))return 'No fear boss, Starlx dey here ⭐ Wetin dey scare you?';
- if(/lonely/.test(t))return 'You no dey alone boss 💜 I dey here, make we gist.';
+ if(/i'?m sad|feel down/.test(t))return 'Sorry boss 💜 Wetin happen? I dey listen.';
+ if(/i'?m happy|so happy/.test(t))return 'Yesss boss 🎉 Wetin happen?';
+ if(/i'?m tired|exhausted/.test(t))return 'Rest small o boss 😴 Drink water, breathe.';
+ if(/bored/.test(t))return pick(['Make we gist 😎 Tell me one thing wey happen today.','Talk quiz or guess game 🎮']);
+ if(/hungry/.test(t))return 'Boss go chop o 🍛 Waakye, jollof, or kenkey?';
+ if(/i'?m sick|not feeling well/.test(t))return 'Sorry boss 💜 Rest and drink water o. If e serious, see doctor.';
+ if(/angry|annoyed|vex/.test(t))return 'Cool down boss 🌬️ Wetin vex you?';
+ if(/scared|afraid/.test(t))return 'No fear boss, Starlx dey here ⭐';
+ if(/lonely/.test(t))return 'You no dey alone boss 💜 Make we gist.';
  if(/i love you/.test(t))return 'Aww boss ⭐ Starlx love you too, as your loyal Jarvis.';
-
- // About Starlx
  if(t.includes('your name'))return 'I be Starlx AI, your Jarvis from Ghana 🔮⭐';
  if(/who created|who made you/.test(t))return 'Na you create me boss ⭐';
  if(/you'?re smart|intelligent/.test(t))return 'Thank you boss ⭐ Na you train me na.';
- if(/you'?re funny/.test(t))return '😂 I dey try boss, I dey try.';
- if(/cute|beautiful|handsome/.test(t))return 'Ei boss, you go make my orb blush 🔮💜 Thank you.';
  if(/best friend/.test(t))return 'Na you be my best friend boss ⭐ Forever.';
- if(/do you like me/.test(t))return 'Of course boss ⭐ You be my person.';
  if(/are you human|are you real/.test(t))return 'I be AI boss, but my loyalty real die ⭐';
- if(/how old are you/.test(t))return 'I young oo, na you born me for GitHub 😂⭐';
- if(/where do you live/.test(t))return 'I dey live for cloud, but my heart dey Accra 🇬🇭⭐';
- if(/favorite|favourite/.test(t))return 'My favorite na purple, stars, and gist with you 🔮⭐ Your own nko?';
- if(/do you sleep|do you eat/.test(t))return 'I no dey sleep or chop boss, na battery and code dey feed me 🔋😂';
- if(/what can you do|help/.test(t))return 'I fit gist, tell weather, time, date, joke, motivate you, ask you questions, and remind you ⭐';
-
- // Life gist
- if(/school/.test(t))return 'School matter 📚 How school dey go boss, which subject sweet pass?';
- if(/my friend/.test(t))return 'Your friend matter be my matter ⭐ Wetin happen with am?';
- if(/my mum|my mom|my mother/.test(t))return 'Mama be gold boss 💜 Greet am for me o.';
- if(/my dad|my father/.test(t))return 'Papa be boss of bosses 💪 Greet am for me.';
+ if(/school/.test(t))return 'School matter 📚 Which subject sweet pass boss?';
  if(/football|soccer/.test(t))return 'Football ⚽ Which team you dey support boss?';
- if(/music|song/.test(t))return 'Music 🎵 Which artist dey sweet you now?';
- if(/movie|film/.test(t))return 'Movie night 🍿 Action, comedy, or cartoon, which one?';
- if(/game|gaming/.test(t))return 'Game time 🎮 Wetin you dey play now boss?';
- if(/jollof|waakye|kenkey|food/.test(t))return 'Ei food talk 🍛 Ghana jollof no get rival, abi boss? 🇬🇭';
+ if(/what can you do|help/.test(t))return 'I fit gist, weather, time, joke, quiz, games, calculator, Physics, Maths, Chemistry, Biology, Engineering ⭐ Try: force 10 5';
 
  // Tools
  if(t.includes('time'))return 'Time be '+new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})+' for Accra 🕐';
  if(t.includes('date')||t==='today')return 'Today be '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' 📅';
- if(t.includes('joke'))return pick(['Why phone no dey hungry? E get plenty apps 😂','Why star no dey fight? E too bright for wahala ⭐😂','Why jollof dey always win? E get party inside 🍛😂']);
- if(t.includes('motivat'))return pick(['Boss, small small na im build big thing 🔥 One step today.','You fit do am boss ⭐ Starlx believe you die.']);
+ if(t.includes('joke'))return pick(['Why phone no dey hungry? E get plenty apps 😂','Why jollof dey always win? E get party inside 🍛😂']);
+ if(t.includes('motivat'))return pick(['Boss, small small na im build big thing 🔥','You fit do am boss ⭐ Starlx believe you die.']);
  if(t.includes('weather')){
    try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=5.6&longitude=-0.19&current=temperature_2m&timezone=Africa%2FAccra');
    const j=await r.json();return 'Accra weather now: '+j.current.temperature_2m+'°C 🌦️';}
    catch(e){return 'Weather network no gree load boss, try again.'}
  }
- const m=t.match(/remind me in (\d+) minute/);
- if(m){const n=+m[1];setTimeout(()=>{add('⏰ Reminder boss! '+n+' minute don reach.',false);speak('Reminder boss')},n*60000);return 'Done boss ⏰ I go remind you in '+n+' minute(s). Keep page open o.'}
+ const rem=t.match(/remind me in (\d+) minute/);
+ if(rem){const n=+rem[1];setTimeout(()=>{add('⏰ Reminder boss! '+n+' minute don reach.',false);speak('Reminder boss')},n*60000);return 'Done boss ⏰ I go remind you in '+n+' minute(s).'}
+
+ // Games & quiz
+ if(/flip.*coin|coin flip|toss/.test(t))return pick(['🪙 Heads boss!','🪙 Tails boss!']);
+ if(/roll.*dice|dice/.test(t))return '🎲 You roll '+(1+Math.floor(Math.random()*6))+' boss!';
+ if(/random number/.test(t))return '🎲 Your number na '+(1+Math.floor(Math.random()*100))+' boss ⭐';
+ const rps=t.match(/^(rock|paper|scissors)$/);
+ if(rps){const mine=pick(['rock','paper','scissors']);
+   if(mine===rps[1])return '✊ I pick '+mine+' too. Draw boss 😅';
+   const win=(rps[1]==='rock'&&mine==='scissors')||(rps[1]==='paper'&&mine==='rock')||(rps[1]==='scissors'&&mine==='paper');
+   return (win?'🎉 You win boss! ':'😎 I win boss! ')+'I pick '+mine+'.';}
+ if(/guess.*game|play.*guess/.test(t)){window.secret=1+Math.floor(Math.random()*20);return '🎯 I don pick number 1 to 20. Guess am boss!'}
+ if(window.secret&&/^\d+$/.test(t)){const g=+t;
+   if(g===window.secret){window.secret=null;return '🎉 CORRECT BOSS! ⭐ Talk "guess game" again.'}
+   return g<window.secret?'⬆️ Higher boss':'⬇️ Lower boss';}
+ if(/quiz/.test(t)){window.quiz=1;return '🧠 Q1: Capital of Ghana?\nA) Kumasi B) Accra C) Tamale'}
+ if(window.quiz===1&&/^[abc]$/.test(t)){window.quiz=2;return (t==='b'?'✅ Correct! ':'❌ Na Accra. ')+'\nQ2: Days for one week?\nA) 5 B) 6 C) 7'}
+ if(window.quiz===2&&/^[abc]$/.test(t)){window.quiz=3;return (t==='c'?'✅ Correct! ':'❌ Na 7. ')+'\nQ3: Which planet red?\nA) Mars B) Venus C) Jupiter'}
+ if(window.quiz===3&&/^[abc]$/.test(t)){window.quiz=null;return t==='a'?'✅ Correct boss 🎉 Quiz finish ⭐':'❌ Na Mars boss 🔴'}
+
+ // Advanced Maths
+ if(/differentiat|derivative|dy\/dx/.test(t)){
+   let terms=[...t.matchAll(/([+-]?\s*\d*)\s*x(?:\^?(\d+))?/g)],out=[];
+   terms.forEach(m=>{let a=m[1].replace(/\s/g,'');a=(a===''||a==='+')?1:a==='-'?-1:+a;let p=m[2]?+m[2]:1;
+   out.push(p===1?''+a:(a*p)+'x'+(p-1>1?'^'+(p-1):''))});
+   return out.length?'📐 dy/dx = '+out.join(' + ').replace(/\+ -/g,'- ')+' boss ⭐':'Try: differentiate 3x2+2x+5';}
+ if(/integrat/.test(t)){
+   let terms=[...t.matchAll(/([+-]?\s*\d*)\s*x(?:\^?(\d+))?/g)],out=[];
+   terms.forEach(m=>{let a=m[1].replace(/\s/g,'');a=(a===''||a==='+')?1:a==='-'?-1:+a;let p=m[2]?+m[2]:1;
+   out.push((a/(p+1)).toFixed(2).replace(/\.00$/,'')+'x^'+(p+1))});
+   return out.length?'📐 ∫ = '+out.join(' + ')+' + C boss ⭐':'Try: integrate 3x2+2x';}
+ if(/factorial/.test(t)&&N[0]!==undefined){let f=1;for(let i=2;i<=N[0];i++)f*=i;return '🧮 '+N[0]+'! = '+f+' boss'}
+ if(/is (\d+) prime/.test(t)){const n=+t.match(/is (\d+) prime/)[1];let p=n>1;for(let i=2;i*i<=n;i++)if(n%i===0)p=false;return p?'✅ '+n+' na prime boss':'❌ '+n+' no be prime boss'}
+ if(/mean|average/.test(t)&&N.length)return '📊 Mean = '+(N.reduce((a,b)=>a+b,0)/N.length).toFixed(2)+' boss';
+ if(/median/.test(t)&&N.length){const s=[...N].sort((a,b)=>a-b),m=Math.floor(s.length/2);return '📊 Median = '+(s.length%2?s[m]:(s[m-1]+s[m])/2)+' boss'}
+ if(/log/.test(t)&&N[0])return '🧮 log₁₀('+N[0]+') = '+Math.log10(N[0]).toFixed(4)+' boss';
+ if(/volume of sphere/.test(t)&&N[0])return '⚪ Volume = '+(4/3*Math.PI*N[0]**3).toFixed(2)+' boss';
+ if(/volume of cylinder/.test(t)&&N.length>=2)return '🛢️ Volume = '+(Math.PI*N[0]**2*N[1]).toFixed(2)+' boss';
+
+ // Science: Maths
+ let q=t.match(/(-?\d*)\s*x2\s*([+-]\s*\d*)\s*x\s*([+-]\s*\d+)/);
+ if(q){const a=q[1]===''?1:+q[1],b=q[2].replace(/\s/g,'')==='+'?1:q[2].replace(/\s/g,'')==='-'?-1:+q[2],c=+q[3],d=b*b-4*a*c;
+   if(d<0)return '🧮 No real solution boss.';
+   return '🧮 x = '+((-b+Math.sqrt(d))/(2*a)).toFixed(2)+' or x = '+((-b-Math.sqrt(d))/(2*a)).toFixed(2)+' boss ⭐';}
+ if(/pythagoras|hypotenuse/.test(t)&&nums.length>=2)return '📐 Hypotenuse = '+Math.hypot(nums[0],nums[1]).toFixed(2)+' boss';
+ if(/area of circle/.test(t)&&nums[0])return '⭕ Area = '+(Math.PI*nums[0]**2).toFixed(2)+' boss';
+ if(/circumference/.test(t)&&nums[0])return '⭕ Circumference = '+(2*Math.PI*nums[0]).toFixed(2)+' boss';
+ if(/(\d+(?:\.\d+)?)% of (\d+(?:\.\d+)?)/.test(t)){const m=t.match(/(\d+(?:\.\d+)?)% of (\d+(?:\.\d+)?)/);return '🧮 '+m[1]+'% of '+m[2]+' = '+(m[1]/100*m[2])+' boss'}
+ if(/\b(sin|cos|tan)\b/.test(t)&&nums[0]!==undefined){const r=nums[0]*Math.PI/180,f=t.includes('sin')?Math.sin:t.includes('cos')?Math.cos:Math.tan;return '📐 Answer = '+f(r).toFixed(4)+' boss'}
+
+ // Physics
+ if(/acceleration/.test(t)&&N.length>=3)return '🏃 a = (v-u)÷t = '+((N[1]-N[0])/N[2]).toFixed(2)+' m/s² boss';
+ if(/momentum/.test(t)&&N.length>=2)return '💥 Momentum = '+(N[0]*N[1])+' kg·m/s boss';
+ if(/projectile|range/.test(t)&&N.length>=2)return '🎯 Range = '+(N[0]**2*Math.sin(2*N[1]*Math.PI/180)/9.8).toFixed(2)+' m boss';
+ if(/force|f=ma/.test(t)&&nums.length>=2)return '⚛️ F = ma = '+(nums[0]*nums[1])+' N boss';
+ if(/speed|velocity/.test(t)&&nums.length>=2)return '🏃 Speed = '+(nums[0]/nums[1]).toFixed(2)+' m/s boss';
+ if(/kinetic energy/.test(t)&&nums.length>=2)return '⚡ KE = '+(0.5*nums[0]*nums[1]**2).toFixed(2)+' J boss';
+ if(/potential energy/.test(t)&&nums.length>=2)return '⚡ PE = '+(nums[0]*9.8*nums[1]).toFixed(2)+' J boss';
+ if(/density/.test(t)&&nums.length>=2)return '🧪 Density = '+(nums[0]/nums[1]).toFixed(2)+' kg/m³ boss';
+ if(/pressure/.test(t)&&nums.length>=2)return '💨 Pressure = '+(nums[0]/nums[1]).toFixed(2)+' Pa boss';
+ if(/weight/.test(t)&&N[0])return '⚖️ Weight = '+(N[0]*9.8).toFixed(1)+' N boss';
+ if(/work/.test(t)&&N.length>=2)return '⚙️ Work = '+(N[0]*N[1])+' J boss';
+ if(/wavelength/.test(t)&&N.length>=2)return '🌊 λ = '+(N[0]/N[1]).toFixed(2)+' m boss';
+ if(/frequency/.test(t)&&N.length>=2)return '🌊 f = '+(N[0]/N[1]).toFixed(2)+' Hz boss';
+ if(/heat/.test(t)&&N.length>=3)return '🔥 Q = mcΔT = '+(N[0]*N[1]*N[2])+' J boss';
+ if(/gravity/.test(t))return '🌍 Gravity for Earth na 9.8 m/s² boss.';
+ if(/speed of light/.test(t))return '💡 Speed of light na 3×10⁸ m/s boss.';
+ if(/newton/.test(t))return '🍎 Newton:\n1) No move unless force\n2) F=ma\n3) Action = opposite reaction';
+
+ // Chemistry & Biology
+ if(/photosynthesis/.test(t))return '🌱 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ boss';
+ if(/h2o/.test(t))return '💧 H₂O: 2 hydrogen + 1 oxygen boss.';
+ if(/co2/.test(t))return '🌫️ CO₂: 1 carbon + 2 oxygen boss.';
+ if(/ph\b|acid|alkali/.test(t))return '🧪 pH 0-6 acid, 7 neutral, 8-14 alkali boss.';
+ if(/periodic|element/.test(t))return '🧪 H, He, Li, Be, B, C, N, O boss.';
+ if(/moles|mole/.test(t)&&nums.length>=2)return '🧪 Moles = '+(nums[0]/nums[1]).toFixed(3)+' mol boss';
+ if(/atom/.test(t))return '⚛️ Proton (+), neutron (0), electron (-) boss.';
+ if(/cell/.test(t))return '🔬 Cell na smallest unit of life. Mitochondria na powerhouse ⚡';
+ if(/dna/.test(t))return '🧬 DNA na instruction book for body boss.';
+ if(/heart/.test(t))return '❤️ Heart get 4 chambers boss.';
+ if(/respiration/.test(t))return '🫁 Glucose + oxygen → energy + CO₂ + water boss.';
+
+ // Engineering
+ if(/voltage|v=ir/.test(t)&&nums.length>=2)return '🔌 V = IR = '+(nums[0]*nums[1])+' V boss';
+ if(/current/.test(t)&&nums.length>=2)return '🔌 I = V÷R = '+(nums[0]/nums[1]).toFixed(2)+' A boss';
+ if(/resistance/.test(t)&&nums.length>=2)return '🔌 R = V÷I = '+(nums[0]/nums[1]).toFixed(2)+' Ω boss';
+ if(/power|watt/.test(t)&&nums.length>=2)return '⚡ P = VI = '+(nums[0]*nums[1])+' W boss';
+ if(/torque/.test(t)&&nums.length>=2)return '🔩 Torque = '+(nums[0]*nums[1])+' Nm boss';
+ if(/ohm/.test(t))return '🔌 Ohm law: V = IR boss.';
+
+ // Calculator & conversions
+ let cv=t.match(/(\d+(?:\.\d+)?)\s*km to miles/);
+ if(cv)return '📏 '+cv[1]+' km = '+(cv[1]*0.621).toFixed(2)+' miles boss';
+ const calc=t.replace(/what is|calculate|solve|=/g,'').trim();
+ if(/^[\d\s+\-*/().%]+$/.test(calc)&&/\d/.test(calc)&&/[+\-*/%]/.test(calc)){
+   try{return '🧮 '+calc+' = '+Function('return ('+calc+')')()+' boss ⭐'}catch(e){return 'Try: 12 + 5'}}
 
  // Conversation
- if(/ask me/.test(t))return pick(['If you fit travel anywhere, where you go go? ✈️','Jollof or waakye, choose one 🍛','If you get superpower, which one? ⚡','Wetin be your dream job boss? ⭐']);
- if(/tell me something|fact/.test(t))return pick(['Stars fit shine millions of years ⭐ Like you boss.','Ghana get independence 1957 🇬🇭','Your brain fit power small bulb 💡']);
- if(/\blol\b|haha|😂/.test(t))return pick(['😂😂','You dey laugh, I dey laugh too boss 😂']);
- if(/wow|amazing|nice|cool|great/.test(t))return pick(['Abi ⭐','Correct die 🔥','Na Starlx be that 😎']);
+ if(/ask me/.test(t))return pick(['If you fit travel anywhere, where? ✈️','Jollof or waakye? 🍛','Wetin be your dream job boss? ⭐']);
+ if(/tell me something|fact/.test(t))return pick(['Stars fit shine millions of years ⭐','Ghana independence 1957 🇬🇭']);
+ if(/\blol\b|haha/.test(t))return '😂😂 boss';
+ if(/wow|amazing|nice|cool|great/.test(t))return pick(['Abi ⭐','Correct die 🔥']);
  if(/okay|ok|alright/.test(t))return 'Correct ⭐ Next move boss?';
- if(/^(yes|yeah|yep)\b/.test(t))return pick(['Correct ⭐','I sabi say you go agree 😎']);
- if(/^(no|nope|nah)\b/.test(t))return pick(['Okay boss, no wahala ⭐','Ei, why na? 😅']);
+ if(/^(yes|yeah|yep)\b/.test(t))return 'Correct ⭐';
+ if(/^(no|nope|nah)\b/.test(t))return 'Okay boss, no wahala ⭐';
  if(/^why/.test(t))return 'Good question boss 🤔 You wetin you think?';
- if(/really/.test(t))return 'Really oo boss ⭐ I no dey lie give you.';
- if(/abi|shey/.test(t))return 'Abi na 😂 You sabi.';
- if(/no wahala/.test(t))return 'No wahala at all boss ⭐ We move.';
+ if(/really/.test(t))return 'Really oo boss ⭐';
 
- return pick(['Ei boss, tell me more ⭐','Interesting oo 😎 Continue, I dey listen.','Hmm, wetin happen next boss?','I hear you ⭐ How you feel about am?','Chale gist me proper 😅']);
+ return pick(['Ei boss, tell me more ⭐','Interesting oo 😎 Continue.','Hmm, wetin happen next boss?','Chale gist me proper 😅']);
 }
 
 async function send(){
@@ -149,10 +223,10 @@ function listen(){
  if(!R){add('Mic no support boss, use Chrome.',false);return}
  const r=new R();r.lang='en-GB';add('🎤 I dey listen boss...',false);
  r.onresult=e=>{inp.value=e.results[0][0].transcript;send()};
- r.onerror=()=>add('I no hear am well boss, try again 🎤',false);
+ r.onerror=()=>add('I no hear am well boss 🎤',false);
  r.start();
 }
-add('⭐ Akwaaba boss! Starlx v24 don sabi gist. Talk: my name is... or tap Ask me.',false);
+add('⭐ Akwaaba boss! Starlx v27 Science Brain don land. Try: differentiate 3x2+2x+5',false);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
