@@ -23,7 +23,7 @@ header h1{margin:0;font-size:24px}header p{margin:4px;color:#b9b9d6;font-size:13
 </style>
 </head>
 <body>
-<header><h1>🔮 Starlx AI</h1><p>Jarvis v27 Science Brain ⭐ Accra, Ghana</p></header>
+<header><h1>🔮 Starlx AI</h1><p>Jarvis v28 Science Brain ⭐ Accra, Ghana</p></header>
 <div id="chips">
 <button onclick="quick('weather')">🌦️ Weather</button>
 <button onclick="quick('how are you')">😊 How are you</button>
@@ -54,7 +54,6 @@ async function brain(raw){
  if(nameMatch){localStorage.setItem('starlxName',nameMatch[1]);return 'Nice to meet you, '+nameMatch[1]+' ⭐ I go remember your name.'}
  if(t.includes('my name')){const n=localStorage.getItem('starlxName');return n?'Your name be '+n+' boss ⭐':'You never tell me o. Talk: my name is...'}
 
- // Greetings & social
  if(/thank|medaase/.test(t))return pick(['You welcome boss ⭐ Anytime.','No wahala boss, na my work ⭐']);
  if(/^(hi|hello|hey|yo|akwaaba)\b/.test(t))return pick(['Hello boss! Starlx dey here ⭐ Wetin we dey do today?','Akwaaba boss 🇬🇭⭐ How body?']);
  if(/good morning/.test(t))return 'Good morning boss ☀️ Starlx don wake, how you sleep?';
@@ -88,7 +87,6 @@ async function brain(raw){
  if(/football|soccer/.test(t))return 'Football ⚽ Which team you dey support boss?';
  if(/what can you do|help/.test(t))return 'I fit gist, weather, time, joke, quiz, games, calculator, Physics, Maths, Chemistry, Biology, Engineering ⭐ Try: force 10 5';
 
- // Tools
  if(t.includes('time'))return 'Time be '+new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})+' for Accra 🕐';
  if(t.includes('date')||t==='today')return 'Today be '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' 📅';
  if(t.includes('joke'))return pick(['Why phone no dey hungry? E get plenty apps 😂','Why jollof dey always win? E get party inside 🍛😂']);
@@ -101,7 +99,6 @@ async function brain(raw){
  const rem=t.match(/remind me in (\d+) minute/);
  if(rem){const n=+rem[1];setTimeout(()=>{add('⏰ Reminder boss! '+n+' minute don reach.',false);speak('Reminder boss')},n*60000);return 'Done boss ⏰ I go remind you in '+n+' minute(s).'}
 
- // Games & quiz
  if(/flip.*coin|coin flip|toss/.test(t))return pick(['🪙 Heads boss!','🪙 Tails boss!']);
  if(/roll.*dice|dice/.test(t))return '🎲 You roll '+(1+Math.floor(Math.random()*6))+' boss!';
  if(/random number/.test(t))return '🎲 Your number na '+(1+Math.floor(Math.random()*100))+' boss ⭐';
@@ -119,7 +116,6 @@ async function brain(raw){
  if(window.quiz===2&&/^[abc]$/.test(t)){window.quiz=3;return (t==='c'?'✅ Correct! ':'❌ Na 7. ')+'\nQ3: Which planet red?\nA) Mars B) Venus C) Jupiter'}
  if(window.quiz===3&&/^[abc]$/.test(t)){window.quiz=null;return t==='a'?'✅ Correct boss 🎉 Quiz finish ⭐':'❌ Na Mars boss 🔴'}
 
- // Advanced Maths
  if(/differentiat|derivative|dy\/dx/.test(t)){
    let terms=[...t.matchAll(/([+-]?\s*\d*)\s*x(?:\^?(\d+))?/g)],out=[];
    terms.forEach(m=>{let a=m[1].replace(/\s/g,'');a=(a===''||a==='+')?1:a==='-'?-1:+a;let p=m[2]?+m[2]:1;
@@ -138,7 +134,6 @@ async function brain(raw){
  if(/volume of sphere/.test(t)&&N[0])return '⚪ Volume = '+(4/3*Math.PI*N[0]**3).toFixed(2)+' boss';
  if(/volume of cylinder/.test(t)&&N.length>=2)return '🛢️ Volume = '+(Math.PI*N[0]**2*N[1]).toFixed(2)+' boss';
 
- // Science: Maths
  let q=t.match(/(-?\d*)\s*x2\s*([+-]\s*\d*)\s*x\s*([+-]\s*\d+)/);
  if(q){const a=q[1]===''?1:+q[1],b=q[2].replace(/\s/g,'')==='+'?1:q[2].replace(/\s/g,'')==='-'?-1:+q[2],c=+q[3],d=b*b-4*a*c;
    if(d<0)return '🧮 No real solution boss.';
@@ -149,7 +144,6 @@ async function brain(raw){
  if(/(\d+(?:\.\d+)?)% of (\d+(?:\.\d+)?)/.test(t)){const m=t.match(/(\d+(?:\.\d+)?)% of (\d+(?:\.\d+)?)/);return '🧮 '+m[1]+'% of '+m[2]+' = '+(m[1]/100*m[2])+' boss'}
  if(/\b(sin|cos|tan)\b/.test(t)&&nums[0]!==undefined){const r=nums[0]*Math.PI/180,f=t.includes('sin')?Math.sin:t.includes('cos')?Math.cos:Math.tan;return '📐 Answer = '+f(r).toFixed(4)+' boss'}
 
- // Physics
  if(/acceleration/.test(t)&&N.length>=3)return '🏃 a = (v-u)÷t = '+((N[1]-N[0])/N[2]).toFixed(2)+' m/s² boss';
  if(/momentum/.test(t)&&N.length>=2)return '💥 Momentum = '+(N[0]*N[1])+' kg·m/s boss';
  if(/projectile|range/.test(t)&&N.length>=2)return '🎯 Range = '+(N[0]**2*Math.sin(2*N[1]*Math.PI/180)/9.8).toFixed(2)+' m boss';
@@ -168,7 +162,6 @@ async function brain(raw){
  if(/speed of light/.test(t))return '💡 Speed of light na 3×10⁸ m/s boss.';
  if(/newton/.test(t))return '🍎 Newton:\n1) No move unless force\n2) F=ma\n3) Action = opposite reaction';
 
- // Chemistry & Biology
  if(/photosynthesis/.test(t))return '🌱 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ boss';
  if(/h2o/.test(t))return '💧 H₂O: 2 hydrogen + 1 oxygen boss.';
  if(/co2/.test(t))return '🌫️ CO₂: 1 carbon + 2 oxygen boss.';
@@ -181,7 +174,6 @@ async function brain(raw){
  if(/heart/.test(t))return '❤️ Heart get 4 chambers boss.';
  if(/respiration/.test(t))return '🫁 Glucose + oxygen → energy + CO₂ + water boss.';
 
- // Engineering
  if(/voltage|v=ir/.test(t)&&nums.length>=2)return '🔌 V = IR = '+(nums[0]*nums[1])+' V boss';
  if(/current/.test(t)&&nums.length>=2)return '🔌 I = V÷R = '+(nums[0]/nums[1]).toFixed(2)+' A boss';
  if(/resistance/.test(t)&&nums.length>=2)return '🔌 R = V÷I = '+(nums[0]/nums[1]).toFixed(2)+' Ω boss';
@@ -189,14 +181,12 @@ async function brain(raw){
  if(/torque/.test(t)&&nums.length>=2)return '🔩 Torque = '+(nums[0]*nums[1])+' Nm boss';
  if(/ohm/.test(t))return '🔌 Ohm law: V = IR boss.';
 
- // Calculator & conversions
  let cv=t.match(/(\d+(?:\.\d+)?)\s*km to miles/);
  if(cv)return '📏 '+cv[1]+' km = '+(cv[1]*0.621).toFixed(2)+' miles boss';
- const calc=t.replace(/what is|calculate|solve|=/g,'').trim();
+ const calc=t.replace(/what is|calculate|solve|=/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/(\d)\s*x\s*(\d)/g,'$1*$2').trim();
  if(/^[\d\s+\-*/().%]+$/.test(calc)&&/\d/.test(calc)&&/[+\-*/%]/.test(calc)){
    try{return '🧮 '+calc+' = '+Function('return ('+calc+')')()+' boss ⭐'}catch(e){return 'Try: 12 + 5'}}
 
- // Conversation
  if(/ask me/.test(t))return pick(['If you fit travel anywhere, where? ✈️','Jollof or waakye? 🍛','Wetin be your dream job boss? ⭐']);
  if(/tell me something|fact/.test(t))return pick(['Stars fit shine millions of years ⭐','Ghana independence 1957 🇬🇭']);
  if(/\blol\b|haha/.test(t))return '😂😂 boss';
@@ -226,7 +216,7 @@ function listen(){
  r.onerror=()=>add('I no hear am well boss 🎤',false);
  r.start();
 }
-add('⭐ Akwaaba boss! Starlx v27 Science Brain don land. Try: differentiate 3x2+2x+5',false);
+add('⭐ Akwaaba boss! Starlx v28 don land. Try: Solve 2×3×4+7-6',false);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
