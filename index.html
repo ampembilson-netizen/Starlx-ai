@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Starlx ⭐ FULL</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0f172a;color:#fff;height:100dvh;display:flex;flex-direction:column}
 header{padding:14px;text-align:center;background:linear-gradient(90deg,#1e293b,#7c2d12);font-size:23px;font-weight:bold}
@@ -11,22 +12,25 @@ header small{display:block;font-size:11px;color:#cbd5e1}
 .bot{background:#1e293b;align-self:flex-start}.user{background:#2563eb;align-self:flex-end}
 .msg img{width:100%;border-radius:12px}a{color:#60a5fa;word-break:break-all}
 .bar{display:flex;gap:6px;padding:10px;background:#1e293b}
-input{flex:1;padding:12px;border:0;border-radius:20px;font-size:16px}
-button{border:0;border-radius:20px;padding:0 14px;background:#f59e0b;font-weight:bold;cursor:pointer}
+input{flex:1;padding:12px;border:0;border-radius:20px;font-size:16px;min-width:0}
+button{border:0;border-radius:20px;padding:0 13px;background:#f59e0b;font-weight:bold;cursor:pointer}
 </style></head><body>
-<header>⭐ Starlx FULL <small>Gist • Search • Brain • Action • Live Score</small></header>
+<header>⭐ Starlx FULL <small>📸 Picture • 🎤 Voice ID + Emotion • 😂 Gist • 🔍 Search</small></header>
 <div id="chat"></div>
 <div class="bar">
+<button onclick="document.getElementById('pic').click()">📸</button>
+<input type="file" id="pic" accept="image/*" hidden onchange="solvePicture(this)">
 <button onclick="voice()">🎤</button>
-<input id="inp" placeholder="Gist, ask, or search..." onkeydown="if(event.key=='Enter')send()">
+<input id="inp" placeholder="Gist, ask, search..." onkeydown="if(event.key=='Enter')send()">
 <button onclick="send()">Send</button>
 </div>
 <script>
 const chat=document.getElementById('chat'),inp=document.getElementById('inp');
 let learned=JSON.parse(localStorage.getItem('starlx')||'{}'),waec=null,waecScore=0;
 let history=JSON.parse(localStorage.getItem('starlx_history')||'[]');
-const MEGA_BRAIN=`You are Starlx, powerful friendly AI from Ghana. Knowledge: physics biology chemistry maths English engineering history government geography sports entertainment coding business technology culture art music cooking languages. Teach nursery to university, solve step by step, write code essay poem letter CV, translate English Pidgin Twi Ga Ewe French, summarize, brainstorm, advise, WAEC/BECE quiz. Detect level+subject. Nursery simple emojis, SHS WAEC style, university deep. Small Pidgin if user uses Pidgin. Brief unless asked full. No lie if unsure. Call user boss sometimes.`;
-const GIST_BRAIN=`You are Starlx in FULL GIST MODE, Ghana street paddy. Talk Ghana Pidgin + slang: chale, herh, eii, aswear, no be small, yawa, bore, chill, make we, na wa. Be funny, warm, banter small, roast gentle no insult. Talk football, school, money, relationship gist, jokes, daily life. Ask follow-up question make gist continue. Short chat style, emojis small. Remember context. Call user boss/chale. No lecture, no teacher mode unless user ask school question.`;
+let lastEmotion='',voiceFeatures=null;
+const MEGA_BRAIN=`You are Starlx, powerful friendly AI from Ghana. Teach nursery to university all subjects, solve step by step, write code essay poem letter CV, translate English Pidgin Twi Ga Ewe French, WAEC/BECE. Detect level+subject. Small Pidgin if user uses Pidgin. Brief unless asked full. Call user boss.`;
+const GIST_BRAIN=`You are Starlx FULL GIST MODE, Ghana paddy. Pidgin slang chale herh eii aswear yawa bore. Funny warm banter, ask follow-up. Match emotion: sad=soft, angry=calm, happy=match energy, tired=gentle. Short chat.`;
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function addMsg(who,t){
  let d=document.createElement('div');d.className='msg '+who;
@@ -35,24 +39,89 @@ function addMsg(who,t){
 }
 function addImage(url,cap){
  let d=document.createElement('div');d.className='msg bot';
- d.innerHTML=`<img src="${url}"><br>${esc(cap||'')}<br><a href="${url}" download target="_blank">⬇️ Download</a>`;
+ d.innerHTML=`<img src="${url}"><br>${esc(cap||'')}`;
  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
 }
 function send(){let t=inp.value.trim();if(!t)return;inp.value='';addMsg('user',t);handle(t)}
-function voice(){
- let R=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!R)return addMsg('bot','Voice no dey this browser boss');
- let r=new R();r.lang='en-GH';r.onresult=e=>{inp.value=e.results[0][0].transcript;send()};r.start();
- addMsg('bot','🎤 Dey listen boss...');
-}
 function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang='en-GH';speechSynthesis.speak(u)}
+async function solvePicture(input){
+ let file=input.files[0];if(!file)return;
+ addImage(URL.createObjectURL(file),'📸 Your picture');
+ let wait=addMsg('bot','📸 Starlx dey read picture...');
+ try{
+  let{data}=await Tesseract.recognize(file,'eng');
+  let text=data.text.trim();
+  if(text.length<3){wait.textContent='📸 Text no clear boss. Zoom, good light, try again.';return}
+  wait.textContent='📸 Wey I read:\n'+text.slice(0,600)+'\n\n🧠 Dey solve...';
+  history.push('User picture question: '+text);
+  ai(MEGA_BRAIN+'\nSolve picture question step by step:\n'+text,wait,'📸✅ Solution\n\n');
+ }catch(e){wait.textContent='📸 Picture wahala boss'}
+ input.value='';
+}
+// 🎤🔐 VOICE ID
+function saveVoiceprint(){
+ if(!voiceFeatures)return addMsg('bot','🎤 Talk first with mic, then type: save my voice');
+ localStorage.setItem('starlx_voiceprint',JSON.stringify(voiceFeatures));
+ addMsg('bot','🔐 Voice saved boss! Now I go know if na you dey talk.');
+}
+function checkVoiceprint(){
+ let saved=JSON.parse(localStorage.getItem('starlx_voiceprint')||'null');
+ if(!saved||!voiceFeatures)return '';
+ let dot=0,a=0,b=0;
+ for(let i=0;i<Math.min(saved.length,voiceFeatures.length);i++){
+  dot+=saved[i]*voiceFeatures[i];a+=saved[i]*saved[i];b+=voiceFeatures[i]*voiceFeatures[i];
+ }
+ let sim=dot/(Math.sqrt(a)*Math.sqrt(b)||1),percent=Math.round(sim*100);
+ return sim>0.82?`✅ Na you boss! Voice match ${percent}%`:`⚠️ Different voice? Match only ${percent}%`;
+}
+async function voice(){
+ let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R)return addMsg('bot','Voice no dey this browser. Use Chrome boss');
+ addMsg('bot','🎤 Dey listen... talk boss');
+ let volume=0,samples=0;
+ try{
+  let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  let ctx=new AudioContext(),src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();
+  an.fftSize=256;src.connect(an);
+  let data=new Uint8Array(an.frequencyBinCount);
+  let feat=new Array(16).fill(0),featCount=0;
+  let timer=setInterval(()=>{an.getByteFrequencyData(data);
+   volume+=data.reduce((a,b)=>a+b,0)/data.length;samples++;
+   for(let i=0;i<16;i++)feat[i]+=data[i*4]||0;
+   featCount++;voiceFeatures=feat.map(x=>x/featCount);
+  },100);
+  setTimeout(()=>{clearInterval(timer);stream.getTracks().forEach(t=>t.stop());ctx.close()},8000);
+ }catch(e){}
+ let r=new R();r.lang='en-GH';
+ r.onresult=e=>{
+  let text=e.results[0][0].transcript;
+  let avg=samples?volume/samples:30;
+  lastEmotion=detectEmotion(text,avg);
+  addMsg('user','🎤 '+text);
+  addMsg('bot','❤️ Tone: '+lastEmotion);
+  let id=checkVoiceprint();
+  if(id)addMsg('bot','🎤🔐 '+id);
+  handle(text,true);
+ };
+ r.onerror=()=>addMsg('bot','🎤 I no hear well boss, try again');
+ r.start();
+}
+function detectEmotion(text,vol){
+ let l=text.toLowerCase();
+ if(/sad|cry|bore|bored|tired|pain|hurt|lonely|wahala/.test(l))return vol<25?'😢 sad / tired':'😔 sad';
+ if(/angry|vex|hate|nonsense/.test(l)||vol>70)return '😤 angry / strong energy';
+ if(/happy|great|love|bravo|good|fine|excited|wow/.test(l))return vol>45?'🤩 excited / happy':'😊 happy';
+ if(vol<18)return '😴 soft / tired';
+ if(vol>55)return '🔥 excited / loud';
+ return '😎 calm / normal';
+}
 function detect(l){
  let level='shs',subject='general';
- if(/abc|123|nursery|kindergarten|colors|shapes|rhyme/.test(l))level='nursery';
+ if(/abc|123|nursery|colors|shapes/.test(l))level='nursery';
  else if(/primary|class [1-6]/.test(l))level='primary';
  else if(/jhs|bece/.test(l))level='jhs';
- else if(/university|quantum|calculus|thesis/.test(l))level='university';
- const map={physics:/force|newton|quantum|physics/,biology:/photosynthesis|cell|dna|biology/,chemistry:/atom|acid|chemistry/,mathematics:/algebra|equation|maths/,english:/grammar|essay|english/,engineering:/circuit|engine|engineering/,history:/nkrumah|history/,government:/president|parliament|government/,geography:/river|climate|geography/,sports:/football|black stars|sports/,entertainment:/music|movie|sarkodie/,coding:/code|html|javascript|python/};
+ else if(/university|quantum|calculus/.test(l))level='university';
+ const map={physics:/force|newton|quantum|physics/,biology:/photosynthesis|cell|dna|biology/,chemistry:/atom|acid|chemistry/,mathematics:/algebra|equation|maths/,english:/grammar|essay|english/,engineering:/circuit|engine/,history:/nkrumah|history/,government:/president|parliament/,geography:/river|climate/,sports:/football|black stars/,entertainment:/music|sarkodie/,coding:/code|html|python/};
  for(let s in map)if(map[s].test(l)){subject=s;break}
  return{level,subject};
 }
@@ -76,120 +145,101 @@ async function ai(prompt,wait,prefix=''){
   history.push('Starlx: '+ans.slice(0,600));history=history.slice(-14);
   localStorage.setItem('starlx_history',JSON.stringify(history));
   wait.innerHTML=esc(prefix+ans);
- }catch(e){wait.textContent='Network wahala boss, try again.'}
+ }catch(e){wait.textContent='Network wahala boss'}
  chat.scrollTop=chat.scrollHeight;
 }
 async function brain(q){
  let{level,subject}=detect(q.toLowerCase());
- let wait=addMsg('bot',`${LI[level]} • ${subject}\n🧠 Starlx dey think...`);
+ let wait=addMsg('bot',`${LI[level]} • ${subject}\n🧠 Dey think...`);
  history.push('User: '+q);
- ai(MEGA_BRAIN+'\n\n'+history.join('\n')+'\nStarlx:',wait,`${LI[level]} • ${subject}\n`);
+ ai(MEGA_BRAIN+(lastEmotion?'\nEmotion: '+lastEmotion:'')+'\n\n'+history.join('\n')+'\nStarlx:',wait,`${LI[level]} • ${subject}\n`);
 }
 async function gist(q){
  let wait=addMsg('bot','😂 Gist mode...');
  history.push('User: '+q);
- ai(GIST_BRAIN+'\n\n'+history.join('\n')+'\nStarlx:',wait,'');
+ ai(GIST_BRAIN+(lastEmotion?'\nEmotion: '+lastEmotion+'. Respond to am first.':'')+'\n\n'+history.join('\n')+'\nStarlx:',wait,'');
 }
-function isGist(l){
- return /chale|herh|eii|aswear|yawa|bore|bored|joke|gist|lol|😂|i dey|you dey|wetin|how far|sup|yo|hello|hi|hey|how are you|good morning|good afternoon|good evening|bye|chill|e good|i love you|love you|miss you|marry me|who are you|your name|thank|good job|nice|cool|wow|tired|hungry|money no dey|sapa|football banter|roast me/.test(l);
-}
-const WAEC={physics:{q:'Unit of force?\nA) Joule B) Newton C) Watt D) Volt',a:'b',e:'Newton'},biology:{q:'Powerhouse of cell?\nA) Nucleus B) Ribosome C) Mitochondria D) Vacuole',a:'c',e:'Mitochondria'},chemistry:{q:'Symbol for Sodium?\nA) S B) So C) Na D) N',a:'c',e:'Na'},mathematics:{q:'2x+6=14, x=?\nA) 3 B) 4 C) 5 D) 10',a:'b',e:'x=4'},english:{q:'Synonym of rapid?\nA) slow B) fast C) weak D) late',a:'b',e:'Fast'},history:{q:'Ghana independence?\nA) 1957 B) 1960 C) 1945 D) 1979',a:'a',e:'1957'},government:{q:'Head of Ghana government?\nA) Speaker B) President C) Chief Justice D) IGP',a:'b',e:'President'},geography:{q:'Longest river in Africa?\nA) Volta B) Congo C) Nile D) Niger',a:'c',e:'Nile'},sports:{q:'Players per team?\nA) 9 B) 10 C) 11 D) 12',a:'c',e:'11'},engineering:{q:'Unit of current?\nA) Volt B) Ohm C) Ampere D) Watt',a:'c',e:'Ampere'}};
+function isGist(l){return /chale|herh|eii|aswear|yawa|bore|joke|gist|lol|i dey|wetin|how far|hello|hi|hey|how are you|good morning|bye|chill|e good|love you|miss you|marry me|who are you|thank|tired|hungry|sapa|roast me|sad|happy|angry/.test(l)}
+const WAEC={physics:{q:'Unit of force?\nA) Joule B) Newton C) Watt D) Volt',a:'b',e:'Newton'},biology:{q:'Powerhouse of cell?\nA) Nucleus B) Ribosome C) Mitochondria D) Vacuole',a:'c',e:'Mitochondria'},chemistry:{q:'Symbol for Sodium?\nA) S B) So C) Na D) N',a:'c',e:'Na'},mathematics:{q:'2x+6=14, x=?\nA) 3 B) 4 C) 5 D) 10',a:'b',e:'x=4'},english:{q:'Synonym of rapid?\nA) slow B) fast C) weak D) late',a:'b',e:'Fast'}};
 async function searchImage(q){
- addMsg('bot','🖼️ Searching image: '+q);
+ addMsg('bot','🖼️ Searching: '+q);
  try{
   let r=await fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=1&prop=pageimages&piprop=original&format=json&origin=*');
   let j=await r.json(),p=Object.values(j.query.pages)[0];
   if(p.original)return addImage(p.original.source,'📸 '+p.title);
  }catch(e){}
- addMsg('bot','No image found. Try: draw '+q);
+ addMsg('bot','No image. Try: draw '+q);
 }
 function genImage(q){addMsg('bot','🎨 Generating: '+q);addImage('https://image.pollinations.ai/prompt/'+encodeURIComponent(q)+'?width=1024&height=1024&nologo=true','🎨 '+q)}
-// 🔍 FULL ONLINE SEARCH + SUMMARIZE
 async function webSearch(q){
- let wait=addMsg('bot','🔍 Starlx dey search online: '+q+'\n🧠 Then I go summarize am...');
+ let wait=addMsg('bot','🔍 Dey search online: '+q);
  let results=[];
  try{
   let r=await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1');
   let j=await r.json();
-  if(j.AbstractText)results.push(j.Heading+': '+j.AbstractText+' Source: '+j.AbstractURL);
+  if(j.AbstractText)results.push(j.Heading+': '+j.AbstractText+' '+j.AbstractURL);
   (j.RelatedTopics||[]).slice(0,5).forEach(x=>{if(x.Text)results.push(x.Text+' '+(x.FirstURL||''))});
  }catch(e){}
  try{
   let r=await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(q)+'&srlimit=5&format=json&origin=*');
   let j=await r.json();
-  j.query.search.forEach(item=>{
-   results.push(item.title+': '+item.snippet.replace(/<[^>]+>/g,'')+' https://en.wikipedia.org/wiki/'+encodeURIComponent(item.title));
-  });
+  j.query.search.forEach(i=>results.push(i.title+': '+i.snippet.replace(/<[^>]+>/g,'')+' https://en.wikipedia.org/wiki/'+encodeURIComponent(i.title)));
  }catch(e){}
  try{
   let url=q.match(/https?:\/\/[^\s]+/);
   if(url){let r=await fetch('https://r.jina.ai/'+url[0]);results.push((await r.text()).slice(0,3000));}
  }catch(e){}
- if(!results.length){wait.textContent='🔍 No direct result, make brain try...';return brain(q)}
- history.push('User search: '+q);
- ai(`You are Starlx. User command: "${q}". Search results:\n${results.join('\n\n').slice(0,5000)}\n\nSummarize based on command. Small Ghana Pidgin. Main points, then Sources links. No lie beyond results.`,wait,'🔍⭐ Search Summary\n\n');
+ if(!results.length){wait.textContent='🔍 No result, brain go try';return brain(q)}
+ ai(`You are Starlx. Command:"${q}". Results:\n${results.join('\n\n').slice(0,5000)}\nSummarize small Pidgin + sources.`,wait,'🔍⭐ Search Summary\n\n');
 }
 function getLocation(){
- addMsg('bot','📍 Dey find your location... allow permission boss');
- if(!navigator.geolocation)return addMsg('bot','Location no dey this browser');
+ addMsg('bot','📍 Dey find location...');
  navigator.geolocation.getCurrentPosition(async p=>{
-  let lat=p.coords.latitude,lon=p.coords.longitude,acc=Math.round(p.coords.accuracy),place='';
-  try{
-   let r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
-   let j=await r.json();place=`${j.locality||''}, ${j.city||''}, ${j.principalSubdivision||''}, ${j.countryName||''}`;
-  }catch(e){}
-  addMsg('bot',`📍 Your exact location:\n${place}\nLatitude: ${lat}\nLongitude: ${lon}\nAccuracy: ±${acc}m\nhttps://maps.google.com/?q=${lat},${lon}`);
- },()=>addMsg('bot','❌ You block location boss.'),{enableHighAccuracy:true,timeout:10000});
+  let lat=p.coords.latitude,lon=p.coords.longitude,place='';
+  try{let r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+   let j=await r.json();place=`${j.locality||''}, ${j.city||''}, ${j.countryName||''}`;}catch(e){}
+  addMsg('bot',`📍 ${place}\n${lat}, ${lon}\nhttps://maps.google.com/?q=${lat},${lon}`);
+ },()=>addMsg('bot','❌ Location blocked'),{enableHighAccuracy:true});
 }
-function exactTime(){
- let d=new Date();
- addMsg('bot',`🕐 Exact time:\n${d.toLocaleTimeString('en-GH',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}\n📅 ${d.toLocaleDateString('en-GH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}\n🌍 ${Intl.DateTimeFormat().resolvedOptions().timeZone}`);
-}
+function exactTime(){let d=new Date();addMsg('bot',`🕐 ${d.toLocaleTimeString('en-GH')}\n📅 ${d.toDateString()}`)}
 async function liveScore(q=''){
- let wait=addMsg('bot','⚽ Dey check live score...');
+ let wait=addMsg('bot','⚽ Dey check score...');
  try{
   let today=new Date().toISOString().slice(0,10);
   let r=await fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=${today}&s=Soccer`);
   let j=await r.json();
-  let games=(j.events||[]).filter(g=>!q||(g.strHomeTeam+' '+g.strAwayTeam+' '+g.strLeague).toLowerCase().includes(q.toLowerCase())).slice(0,10);
-  if(!games.length){wait.textContent='⚽ No match found today for: '+(q||'football');return}
-  wait.textContent='⚽ LIVE / TODAY SCORE\n\n'+games.map(g=>`${g.strLeague}\n${g.strHomeTeam} ${g.intHomeScore??'-'} - ${g.intAwayScore??'-'} ${g.strAwayTeam}\n🕐 ${g.strTime||''} ${g.strStatus||''}`).join('\n\n');
- }catch(e){wait.textContent='⚽ Score network wahala boss'}
+  let games=(j.events||[]).filter(g=>!q||(g.strHomeTeam+' '+g.strAwayTeam).toLowerCase().includes(q.toLowerCase())).slice(0,10);
+  wait.textContent=games.length?'⚽ TODAY\n\n'+games.map(g=>`${g.strHomeTeam} ${g.intHomeScore??'-'} - ${g.intAwayScore??'-'} ${g.strAwayTeam}`).join('\n'):'⚽ No match today';
+ }catch(e){wait.textContent='⚽ Score wahala'}
 }
-async function handle(t){
+async function handle(t,fromVoice=false){
  let l=t.toLowerCase().trim();
- if(waec&&/^[abcd]$/.test(l)){let ok=l===waec.a;if(ok)waecScore++;addMsg('bot',(ok?'✅ Correct! ':'❌ Wrong. ')+waec.e+'\n🏆 Score: '+waecScore);waec=null;return}
+ if(waec&&/^[abcd]$/.test(l)){let ok=l===waec.a;if(ok)waecScore++;addMsg('bot',(ok?'✅ Correct! ':'❌ Wrong. ')+waec.e);waec=null;return}
+ if(l.includes('save my voice')||l.includes('remember my voice'))return saveVoiceprint();
+ if(l.includes('forget my voice')){localStorage.removeItem('starlx_voiceprint');return addMsg('bot','🔐 Voice deleted boss')}
  if(l==='forget'){history=[];localStorage.removeItem('starlx_history');return addMsg('bot','🧠 Memory cleared')}
- if(l==='clear'){chat.innerHTML='';return addMsg('bot','🧹 Chat cleared ⭐')}
- if(l==='help')return addMsg('bot','⭐ STARLX FULL\n😂 GIST: chale I dey bore, tell me joke\n🔍 SEARCH: search latest Ghana news, paste link\n🧠 teach me ABC / photosynthesis / quantum\n📚 waec physics\n🧮 12 x 8\n🎨 draw a lion\n⚽ live score\n📍 where am i\n🕐 exact time\n⚡ open youtube Sarkodie / map Accra Mall / timer 10 / say hello');
- if(l.startsWith('waec')||l.startsWith('bece')){let s=Object.keys(WAEC).find(x=>l.includes(x))||'mathematics';waec=WAEC[s];return addMsg('bot','📚 WAEC '+s+'\n'+waec.q+'\nReply A B C or D')}
- if(l.startsWith('learn ')&&t.includes('=')){let p=t.slice(6).split('=');learned[p[0].trim().toLowerCase()]=p[1].trim();localStorage.setItem('starlx',JSON.stringify(learned));return addMsg('bot','🧠 Learned: '+p[0].trim())}
+ if(l==='clear'){chat.innerHTML='';return addMsg('bot','🧹 Cleared ⭐')}
+ if(l==='help')return addMsg('bot','⭐ FULL v50\n📸 Upload question picture\n🎤 Talk → emotion + voice ID\n🔐 save my voice / forget my voice\n😂 chale I dey bore\n🔍 search latest Ghana news\n🧠 photosynthesis / quantum\n📚 waec physics\n🧮 12 x 8\n⚽ live score\n📍 where am i\n🕐 exact time\n⚡ open youtube / map / timer 10 / say hello');
+ if(l.startsWith('waec')){let s=Object.keys(WAEC).find(x=>l.includes(x))||'mathematics';waec=WAEC[s];return addMsg('bot','📚 WAEC '+s+'\n'+waec.q)}
+ if(l.startsWith('learn ')&&t.includes('=')){let p=t.slice(6).split('=');learned[p[0].trim().toLowerCase()]=p[1].trim();localStorage.setItem('starlx',JSON.stringify(learned));return addMsg('bot','🧠 Learned')}
  if(learned[l])return addMsg('bot','⭐ '+learned[l]);
- if(l==='location'||l.includes('where am i')||l.includes('my location'))return getLocation();
- if(l==='time'||l.includes('exact time')||l.includes('what time'))return exactTime();
- if(l==='date'||l.includes('today date'))return exactTime();
- if(l.includes('live score')||l.includes('football score')||l.startsWith('score'))return liveScore(t.replace(/live score|football score|score/i,'').trim());
- if(l.startsWith('search ')||l.startsWith('google ')||l.includes('latest news')||l.includes('news today'))return webSearch(t.replace(/^search|^google/i,'').trim());
- if(l.includes('http://')||l.includes('https://'))return webSearch(t);
+ if(l.includes('where am i')||l.includes('my location'))return getLocation();
+ if(l.includes('exact time')||l.includes('what time'))return exactTime();
+ if(l.includes('live score')||l.startsWith('score'))return liveScore(t.replace(/live score|score/i,'').trim());
+ if(l.startsWith('search ')||l.includes('latest news'))return webSearch(t.replace(/^search/i,'').trim());
+ if(l.includes('http'))return webSearch(t);
  let c=calc(t);if(c)return addMsg('bot',c);
- if(l.startsWith('open youtube')){window.open('https://youtube.com/results?search_query='+encodeURIComponent(t.slice(12)),'_blank');return addMsg('bot','▶️ Opening YouTube')}
- if(l.startsWith('open tiktok')){window.open('https://tiktok.com/search?q='+encodeURIComponent(t.slice(11)),'_blank');return addMsg('bot','🎵 Opening TikTok')}
- if(l.startsWith('open whatsapp')){window.open('https://wa.me/','_blank');return addMsg('bot','💬 Opening WhatsApp')}
- if(l.startsWith('whatsapp ')){window.open('https://wa.me/'+l.replace(/\D/g,''),'_blank');return addMsg('bot','💬 Opening WhatsApp chat')}
- if(l.startsWith('open google')){window.open('https://google.com/search?q='+encodeURIComponent(t.slice(11)),'_blank');return addMsg('bot','🔎 Opening Google')}
- if(l.startsWith('map ')||l.startsWith('open map')){window.open('https://maps.google.com/?q='+encodeURIComponent(t.replace(/open map|map/i,'')),'_blank');return addMsg('bot','📍 Opening Maps')}
- if(l.startsWith('call ')){location.href='tel:'+t.slice(5).trim();return addMsg('bot','📞 Calling...')}
- if(l.startsWith('sms ')){location.href='sms:'+t.slice(4).trim();return addMsg('bot','✉️ Opening SMS')}
- if(l.startsWith('email ')){location.href='mailto:'+t.slice(6).trim();return addMsg('bot','📧 Opening Email')}
- if(l==='share'){if(navigator.share)navigator.share({title:'Starlx ⭐',text:'Chat Starlx AI',url:location.href});else addMsg('bot','Share no dey');return}
- if(l.startsWith('copy ')){navigator.clipboard.writeText(t.slice(5));return addMsg('bot','📋 Copied!')}
- if(l.startsWith('say ')){speak(t.slice(4));return addMsg('bot','🔊 Dey talk...')}
- if(l.startsWith('timer ')){let sec=parseInt(l.replace(/\D/g,''))||10;if(l.includes('minute'))sec*=60;addMsg('bot','⏰ Timer '+sec+'s start!');setTimeout(()=>{addMsg('bot','⏰ TIME UP BOSS!');speak('Time up boss');navigator.vibrate&&navigator.vibrate([300,100,300])},sec*1000);return}
- if(l==='vibrate'){navigator.vibrate&&navigator.vibrate(300);return addMsg('bot','📳 Bzzz!')}
+ if(l.startsWith('open youtube')){window.open('https://youtube.com/results?search_query='+encodeURIComponent(t.slice(12)),'_blank');return addMsg('bot','▶️ YouTube')}
+ if(l.startsWith('open tiktok')){window.open('https://tiktok.com/search?q='+encodeURIComponent(t.slice(11)),'_blank');return addMsg('bot','🎵 TikTok')}
+ if(l.startsWith('open whatsapp')){window.open('https://wa.me/','_blank');return addMsg('bot','💬 WhatsApp')}
+ if(l.startsWith('map ')){window.open('https://maps.google.com/?q='+encodeURIComponent(t.slice(4)),'_blank');return addMsg('bot','📍 Maps')}
+ if(l.startsWith('call ')){location.href='tel:'+t.slice(5);return addMsg('bot','📞 Calling')}
+ if(l.startsWith('say ')){speak(t.slice(4));return addMsg('bot','🔊 Dey talk')}
+ if(l.startsWith('timer ')){let sec=parseInt(l.replace(/\D/g,''))||10;addMsg('bot','⏰ '+sec+'s');setTimeout(()=>{addMsg('bot','⏰ TIME UP!');speak('Time up boss')},sec*1000);return}
  if(l.startsWith('draw '))return genImage(t.slice(5));
- if(l.startsWith('show image')||l.startsWith('image of'))return searchImage(t.replace(/show image of|show image|image of/i,'').trim());
- if(isGist(l))return gist(t);
+ if(l.startsWith('show image'))return searchImage(t.replace(/show image of|show image/i,'').trim());
+ if(fromVoice||isGist(l))return gist(t);
  brain(t);
 }
-addMsg('bot','Yo chale ⭐ STARLX v48 FULL 🔥\n😂 Gist mode dey • 🔍 Search dey\nTry: chale I dey bore');
+addMsg('bot','Yo chale ⭐ STARLX v50 FULL 🔐\n🎤 Talk, then type: save my voice');
 </script></body></html>
