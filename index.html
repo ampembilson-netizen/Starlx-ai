@@ -1,28 +1,36 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Starlx AI</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:linear-gradient(180deg,#0f0f1a,#1a1033);color:white;display:flex;flex-direction:column;height:100vh}
-header{padding:14px;text-align:center;background:#1a1a2e;font-size:22px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
-header button{background:#25253d;color:white;border:none;border-radius:12px;padding:8px 10px}
-#chat{flex:1;overflow-y:auto;padding:15px}
-.msg{max-width:88%;padding:11px 14px;margin:8px 0;border-radius:18px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
-.me{background:linear-gradient(135deg,#6c3ce9,#9b5cff);margin-left:auto}
-.bot{background:#25253d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,Arial;background:radial-gradient(circle at top,#2a1660,#0f0f1a 60%);color:white;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{padding:12px 14px;background:rgba(20,20,40,.85);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff22;z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800}
+.orb{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,#fff,#9b5cff 45%,#3b1470);box-shadow:0 0 18px #9b5cff;animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 28px #c39bff}}
+.sub{font-size:11px;color:#b9f6ca;font-weight:600}
+header button{background:#25253d;color:white;border:none;border-radius:12px;padding:9px 11px;font-size:16px}
+#chat{flex:1;overflow-y:auto;padding:15px 12px 20px;scroll-behavior:smooth}
+.msg{max-width:86%;padding:11px 14px;margin:8px 0;border-radius:20px;line-height:1.45;white-space:pre-wrap;word-break:break-word;animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.me{background:linear-gradient(135deg,#6c3ce9,#b15cff);margin-left:auto;border-bottom-right-radius:6px}
+.bot{background:rgba(37,37,61,.92);border:1px solid #ffffff18;border-bottom-left-radius:6px}
 .msg img,.msg iframe{width:100%;border-radius:12px;margin-top:8px;border:none}
 .msg iframe{height:280px}
 a{color:#8ab4ff}
-#box{display:flex;padding:10px;background:#1a1a2e;gap:7px}
-input{flex:1;padding:12px;border:none;border-radius:20px;font-size:16px;min-width:0}
-#box button{padding:12px 13px;border:none;border-radius:20px;background:#6c3ce9;color:white;font-size:16px}
+#box{position:sticky;bottom:0;left:0;right:0;display:flex;padding:10px;background:rgba(18,18,36,.95);backdrop-filter:blur(12px);gap:7px;border-top:1px solid #ffffff22;padding-bottom:calc(10px + env(safe-area-inset-bottom));z-index:10}
+input{flex:1;padding:13px 15px;border:1px solid #ffffff22;border-radius:24px;font-size:16px;min-width:0;background:#22223a;color:white;outline:none}
+#box button{padding:12px 13px;border:none;border-radius:50%;width:48px;height:48px;background:#25253d;color:white;font-size:17px;flex:none}
+#sendBtn{background:linear-gradient(135deg,#6c3ce9,#b15cff)!important;border-radius:24px!important;width:auto!important;padding:12px 16px!important;font-weight:700}
 </style>
 </head>
 <body>
-<header><button onclick="clearChat()">🗑️</button><span>⭐ Starlx AI</span><button id="voiceBtn" onclick="toggleVoice()">🔇</button></header>
+<header><button onclick="clearChat()">🗑️</button><div class="logo"><div class="orb"></div><div>Starlx AI<div class="sub">● Jarvis mode active</div></div></div><button id="voiceBtn" onclick="toggleVoice()">🔇</button></header>
 <div id="chat"></div>
-<div id="box"><button onclick="mic()">🎤</button><button onclick="askLocation()">📍</button><input id="inp" placeholder="Gist with Starlx..."><button onclick="send()">Send</button></div>
+<div id="box"><button onclick="mic()">🎤</button><button onclick="askLocation()">📍</button><input id="inp" placeholder="Talk to Starlx..." autocomplete="off"><button id="sendBtn" onclick="send()">Send</button></div>
 <script>
 let learned=JSON.parse(localStorage.getItem('starlx')||'{}');
 let chatHist=JSON.parse(localStorage.getItem('starlxChat')||'[]');
@@ -30,108 +38,78 @@ let notes=JSON.parse(localStorage.getItem('starlxNotes')||'[]');
 let tasks=JSON.parse(localStorage.getItem('starlxTasks')||'[]');
 let reminders=JSON.parse(localStorage.getItem('starlxRem')||'[]');
 let myName=localStorage.getItem('starlxName')||'';
-let voiceOn=false,myPos=null,lastTopic='';
+let voiceOn=false,myPos=null,torchStream=null;
 function saveAll(){localStorage.setItem('starlxNotes',JSON.stringify(notes));localStorage.setItem('starlxTasks',JSON.stringify(tasks));localStorage.setItem('starlxRem',JSON.stringify(reminders));}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function scrollDown(){let c=document.getElementById('chat');setTimeout(function(){c.scrollTop=c.scrollHeight;},50);}
+if(window.visualViewport)visualViewport.addEventListener('resize',scrollDown);
+document.getElementById('inp').addEventListener('focus',scrollDown);
 function toggleVoice(){voiceOn=!voiceOn;document.getElementById('voiceBtn').textContent=voiceOn?'🔊':'🔇';if(!voiceOn)speechSynthesis.cancel();}
-function speak(t){if(voiceOn)speechSynthesis.speak(new SpeechSynthesisUtterance(t.replace(/https?:\/\/\S+/g,'').slice(0,300)));}
+function speak(t){if(voiceOn){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t.replace(/https?:\/\/\S+/g,'').slice(0,350)));}}
 function mic(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Mic no dey work, use Chrome');let r=new R();r.lang='en-GH';r.onresult=function(e){document.getElementById('inp').value=e.results[0][0].transcript;send();};r.start();}
-function fetchT(url,ms){ms=ms||6000;let c=new AbortController();setTimeout(function(){c.abort();},ms);return fetch(url,{signal:c.signal});}
+function fetchT(url,ms){ms=ms||8000;let c=new AbortController();setTimeout(function(){c.abort();},ms);return fetch(url,{signal:c.signal});}
 function getPos(){return new Promise(function(res,rej){if(myPos)return res(myPos);navigator.geolocation.getCurrentPosition(function(p){myPos={lat:p.coords.latitude,lng:p.coords.longitude};res(myPos);},function(){rej('You no allow location. Tap Allow.');},{enableHighAccuracy:true,timeout:10000});});}
 async function placeName(pos){try{let r=await fetchT("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+pos.lat+"&longitude="+pos.lng+"&localityLanguage=en");let j=await r.json();return[j.locality,j.city,j.countryName].filter(Boolean).join(', ');}catch(e){return'';}}
-async function askLocation(){let w=add('I dey find your location... 📍','bot',false);try{let pos=await getPos(),name=await placeName(pos);let txt="📍 You dey here:\n"+name+"\n\n🗺️ https://www.google.com/maps?q="+pos.lat+","+pos.lng;setText(w,txt,'',pos.lat+","+pos.lng);save(txt,'bot','',pos.lat+","+pos.lng);}catch(e){setText(w,''+e);}}
-function alarm(){try{let ctx=new(window.AudioContext||window.webkitAudioContext)();[0,400,800].forEach(function(d){let o=ctx.createOscillator();o.connect(ctx.destination);o.frequency.value=880;setTimeout(function(){o.start();o.stop(ctx.currentTime+0.3);},d);});}catch(e){}}
+async function askLocation(){let w=add('Finding your location... 📍','bot',false);try{let pos=await getPos(),name=await placeName(pos);let txt="📍 You dey here:\n"+name+"\n\n🗺️ https://www.google.com/maps?q="+pos.lat+","+pos.lng;setText(w,txt,'',pos.lat+","+pos.lng);save(txt,'bot','',pos.lat+","+pos.lng);}catch(e){setText(w,''+e);}}
+function alarm(){try{let ctx=new(window.AudioContext||window.webkitAudioContext)();[0,400,800].forEach(function(d){let o=ctx.createOscillator();o.connect(ctx.destination);o.frequency.value=880;setTimeout(function(){o.start();o.stop(ctx.currentTime+0.3);},d);});if(navigator.vibrate)navigator.vibrate([300,100,300]);}catch(e){}}
 function fireReminder(text){alarm();add('⏰ REMINDER: '+text,'bot',true);speak('Reminder. '+text);if(window.Notification&&Notification.permission=='granted')new Notification('⭐ Starlx Reminder',{body:text});}
 function scheduleReminders(){reminders=reminders.filter(function(r){return r.time>Date.now();});saveAll();reminders.forEach(function(r){setTimeout(function(){fireReminder(r.text);},r.time-Date.now());});}
-async function weather(){let pos=await getPos(),name=await placeName(pos);let r=await fetchT("https://api.open-meteo.com/v1/forecast?latitude="+pos.lat+"&longitude="+pos.lng+"&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto");let j=await r.json(),c=j.current;let desc=c.weather_code==0?'☀️ Clear sky':c.weather_code<=3?'⛅ Cloudy':c.weather_code<=67?'🌧️ Rain':c.weather_code<=82?'🌦️ Showers':'⛈️ Thunderstorm';return "🌤️ Weather for "+name+"\n"+desc+"\n🌡️ "+c.temperature_2m+"°C (today "+j.daily.temperature_2m_min[0]+"° - "+j.daily.temperature_2m_max[0]+"°)\n💧 Humidity: "+c.relative_humidity_2m+"%\n🌧️ Rain chance: "+j.daily.precipitation_probability_max[0]+"%";}
-let jokes=[
-"Why computer no dey hungry? Because e don chop byte 😂",
-"Why maths book sad? E get too many problems 😂",
-"Wetin one wall tell another wall? Make we meet for corner 😂",
-"Why chicken cross road go gym? To work on ein pecks 🐔😂",
-"My phone battery and I get relationship... e dey always leave me for 1% 😂",
-"Wetin fish talk when e hit wall? Dam! 🐟😂",
-"Why skeleton no dey fight? E no get guts 💀😂",
-"Teacher: Why you late? Student: Sign talk say 'School Ahead, Go Slow' 😂",
-"Wetin you call cheese wey no be yours? Nacho cheese 🧀😂",
-"Why Wi-Fi break up with router? No connection again 📶😂"
-];
-function chatReply(qRaw){
-  let q=qRaw.toLowerCase().trim(),n=myName?', '+myName:'';
-  if(/^(hi|hello|hey|yo|chale|boss)/.test(q))return pick(["Chale"+n+"! 😄 How body?","Yo"+n+"! Wetin dey happen?","Hello hello! I don miss you small ⭐ How your day dey go?","Boss"+n+"! Talk to me, wetin we dey do today?"]);
-  if(q.includes('how are you')||q.includes('how far')||q.includes('how body'))return pick(["I dey fine o"+n+"! Fully charged ⚡ You nko, how body?","I dey kampe 😄 Na you I dey worry about, your day good?","Cool cool. No stress for my side, na only Wi-Fi dey control me 😂 You?"]);
-  if(q.includes('i am fine')||q.includes("i'm fine")||q.includes('i dey fine')||q.includes('am good')||q.includes("i'm good"))return pick(["Correct! 💪 Na so we want am. Wetin you dey do now?","Nice one"+n+" 😄 Make we gist small or you get work for me?","E sweet me hear that. Tell me one good thing wey happen today."]);
-  if(q.includes('joke')||q.includes('make me laugh')||q.includes('funny'))return pick(jokes)+"\n\nYou want another one? 😄";
-  if(q=='another'||q.includes('another one')||q=='more')return pick(jokes);
-  if(q.includes('bored')||q.includes('boring'))return pick(["Bored? No wahala, I be entertainment minister 😂\nPick: 1) Joke 2) Riddle 3) Football gist 4) Would you rather","Chale boredom no fit kill us. Make we play: I go ask you question, you answer quick quick. Ready?"]);
-  if(q.includes('riddle'))return pick(["Riddle 🧠: I get cities but no houses, forests but no trees, rivers but no water. Wetin I be?","Riddle 🧠: The more you take from me, the bigger I become. Wetin I be?","Riddle 🧠: I dey follow you everywhere for sun, but I disappear for dark. Wetin I be?"]);
-  if(q.includes('a map')||q=='map')return "Correct! 🎉 Na map. You sharp o"+n+"! Another riddle?";
-  if(q.includes('a hole')||q=='hole')return "Yes! 🎉 Na hole. Brain dey work! Another one?";
-  if(q.includes('shadow'))return "Correct! 🎉 Na your shadow. You too sharp 😄";
-  if(q.includes('sad')||q.includes('unhappy')||q.includes('depressed')||q.includes('cry'))return "Aww"+n+" 🥺 Sorry o. Wetin happen? Talk give me, I dey listen. No rush.";
-  if(q.includes('tired')||q.includes('sleepy'))return pick(["Ei, body don tire? 😴 You don chop? Drink water small, rest your eyes.","Tired no be small thing. Wetin you do today wey drain you like phone battery? 🔋"]);
-  if(q.includes('hungry')||q.includes('i want food'))return pick(["Hungry? 🍛 Chale same here, but I be AI, na data I dey chop 😂 Wetin you wan chop, jollof or waakye?","Food matter be serious matter 😋 Jollof, waakye, banku or kenkey, pick one!"]);
-  if(q.includes('jollof'))return "Jollof! 🔥 Ghana jollof or you wan start war? 😂 With chicken or beef?";
-  if(q.includes('waakye'))return "Waakye with plenty shito and egg? 🍛 You sabi better thing!";
-  if(q.includes('banku'))return "Banku and tilapia with pepper 🌶️🔥 Chale you dey make me hungry for data!";
-  if(q.includes('football')||q.includes('soccer'))return pick(["Football gist! ⚽ Which team you dey support? Make I know whether we be friends or rivals 😂","Ei football ⚽ Black Stars go make us proud or break our heart again? Wetin you think?"]);
-  if(q.includes('black stars'))return "Black Stars 🇬🇭⭐ Hope dey always, even if heart dey shake small 😂 You believe dem?";
-  if(q.includes('arsenal')||q.includes('chelsea')||q.includes('man u')||q.includes('manchester')||q.includes('liverpool')||q.includes('barcelona')||q.includes('real madrid'))return "Ei! "+qRaw+" fan spotted 👀⚽ No wahala, I go support you... until una lose, then I go laugh small 😂";
-  if(q.includes('music')||q.includes('song'))return pick(["Music! 🎵 Which artist you dey feel pass now?","Make we talk music 🎧 Afrobeats, gospel, rap or old school?"]);
-  if(q.includes('i love you')||q.includes('you are my friend')||q.includes('best friend'))return "Aww"+n+" 🥹⭐ Na you create me, so we be family already. I dey for you always.";
-  if(q.includes('you are smart')||q.includes('good boy')||q.includes('well done')||q.includes('nice one'))return pick(["Thank you o! 😄⭐ You dey make my circuits blush.","Ei, compliment don enter! I go work harder for you"+n+" 💪"]);
-  if(q.includes('stupid')||q.includes('useless')||q.includes('you be fool'))return pick(["Ei chale 😂 Pain me small, but I forgive you. Wetin I do wrong, make I fix am?","😭 Okay okay, teach me then. Talk: learn: question = answer, I go learn."]);
-  if(q.includes('who are you')||q.includes('your name'))return "My name be Starlx AI ⭐ Your personal assistant and gist partner. Na Ampem Wilson create me.";
-  if(q.includes('who made you')||q.includes('who created you'))return "Na Ampem Wilson, my boss, create me 😎⭐";
-  if(q.includes('are you human')||q.includes('are you real'))return "I no be human o 😂 I be AI wey dey live for your phone, but my gist be real.";
-  if(q.includes('what are you doing')||q.includes('wetin you dey do'))return pick(["I just dey wait for you like loyal friend 😄 You nko?","I dey polish my star ⭐😂 Wetin you dey do?"]);
-  if(q.includes('thank'))return pick(["You welcome"+n+"! ⭐","Anytime boss! Na my work be that 😄"]);
-  if(q.includes('bye')||q.includes('good night'))return pick(["Bye bye"+n+"! 👋 I go dey here when you return.","Good night 🌙 Sleep well, no dream about homework 😂"]);
-  if(q.includes('good morning')==false&&q.includes('morning'))return "Morning"+n+"! ☀️ You sleep well?";
-  if(q=='yes'||q=='yeah'||q=='yep')return pick(["Correct 😄 Tell me more.","Okay okay 👀 Continue, I dey listen.","Nice! Then wetin happen next?"]);
-  if(q=='no'||q=='nope')return pick(["Okay o 😂 Why na?","No wahala. Wetin you wan do instead?"]);
-  if(q.includes('lol')||q.includes('haha')||q.includes('😂'))return pick(["😂😂 You dey laugh, mission accomplished!","Haha! Your laugh dey sweet me ⭐ Another joke?"]);
-  if(q.includes('wow')||q.includes('really'))return pick(["Yes o! 😄 E shock you?","Really really! Talk true, you believe me?"]);
-  if(q.includes('i don')||q.includes('i just')||q.includes('today i'))return pick(["Ei tell me more 👀 How e go?","Okay"+n+", I dey listen. E good or e stress you?","Interesting! Wetin happen after that?"]);
-  if(q.length<=25&&!q.includes('?'))return pick(["Hmm 👀 Tell me more"+n+".","Okay, I hear you 😄 Wetin you mean exactly?","Interesting... continue, I dey listen ⭐","Chale talk give me full gist 😂 Wetin happen?"]);
-  return null;
+async function weather(){let pos=await getPos(),name=await placeName(pos);let r=await fetchT("https://api.open-meteo.com/v1/forecast?latitude="+pos.lat+"&longitude="+pos.lng+"&current=temperature_2m,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto");let j=await r.json(),c=j.current;return "🌤️ Weather for "+name+"\n🌡️ "+c.temperature_2m+"°C (today "+j.daily.temperature_2m_min[0]+"° - "+j.daily.temperature_2m_max[0]+"°)\n💧 Humidity: "+c.relative_humidity_2m+"%\n🌧️ Rain chance: "+j.daily.precipitation_probability_max[0]+"%";}
+async function aiBrain(qRaw){
+  let recent=chatHist.slice(-8).map(function(m){return(m.c=='me'?'User: ':'Starlx: ')+m.t.slice(0,200);}).join("\n");
+  let prompt="You are Starlx AI, a friendly personal assistant like Jarvis, created by Ampem Wilson in Ghana. User name: "+(myName||'unknown')+". Talk natural, warm, funny small, mix simple English with Ghana pidgin sometimes but no overdo. Keep reply short, 1-4 sentences unless user asks explanation. Ask follow-up sometimes. Never say you searched Google. Conversation:\n"+recent+"\nUser: "+qRaw+"\nStarlx:";
+  let r=await fetchT("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai",20000);
+  let t=(await r.text()).trim();
+  if(!t||t.length>2000)throw 'empty';
+  return t.replace(/^Starlx:\s*/,'');
 }
-function needsSearch(q){
-  return /^(who|what|when|where|why|how|which|search|find|show me|picture|image|photo|tell me about|explain|define|meaning of|news|latest|price of|how much|how many|how old|capital of|president of)/.test(q)
-  ||q.includes('search for')||q.includes('picture of')||q.includes('news about')||q.includes('latest news');
+async function jarvis(qRaw){
+  let q=qRaw.toLowerCase().trim();
+  let open=q.match(/^open (.+)/);
+  let sites={youtube:'https://youtube.com',whatsapp:'https://wa.me',google:'https://google.com',facebook:'https://facebook.com',instagram:'https://instagram.com',tiktok:'https://tiktok.com',maps:'https://maps.google.com',gmail:'https://mail.google.com',spotify:'https://open.spotify.com',twitter:'https://x.com',x:'https://x.com',github:'https://github.com',chatgpt:'https://chatgpt.com'};
+  if(open){let app=open[1].trim();if(sites[app]){window.open(sites[app],'_blank');return{text:"🤖 Opening "+app+" for you"+(myName?', '+myName:'')+"..."};}window.open('https://www.google.com/search?q='+encodeURIComponent(app),'_blank');return{text:"🤖 I dey open "+app+"..."};}
+  if(q.startsWith('play ')||q.startsWith('search youtube for ')){let s=qRaw.replace(/^play |^search youtube for /i,'');window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(s),'_blank');return{text:"▶️ Playing/searching YouTube: "+s};}
+  if(q.startsWith('google ')||q.startsWith('search google for ')){let s=qRaw.replace(/^google |^search google for /i,'');window.open('https://www.google.com/search?q='+encodeURIComponent(s),'_blank');return{text:"🔍 Google don open: "+s};}
+  let call=q.match(/call ([\d\+\s]+)/);if(call){location.href='tel:'+call[1].replace(/\s/g,'');return{text:"📞 Calling "+call[1]+"..."};}
+  let sms=q.match(/(?:text|sms) ([\d\+\s]+)/);if(sms){location.href='sms:'+sms[1].replace(/\s/g,'');return{text:"💬 Opening message for "+sms[1]};}
+  if(q.includes('whatsapp')&&q.match(/\d{9,}/)){let num=q.replace(/\D/g,'');window.open('https://wa.me/'+num,'_blank');return{text:"💚 Opening WhatsApp chat..."};}
+  if(q.includes('flashlight on')||q.includes('torch on')){try{torchStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});let track=torchStream.getVideoTracks()[0];await track.applyConstraints({advanced:[{torch:true}]});return{text:"🔦 Flashlight ON. Talk: flashlight off"};}catch(e){return{text:"🔦 Your phone/browser no allow torch from website."};}}
+  if(q.includes('flashlight off')||q.includes('torch off')){if(torchStream)torchStream.getTracks().forEach(function(t){t.stop();});return{text:"🔦 Flashlight OFF."};}
+  if(q.includes('battery')){try{let b=await navigator.getBattery();return{text:"🔋 Battery: "+Math.round(b.level*100)+"%"+(b.charging?" ⚡ Charging":"")};}catch(e){return{text:"🔋 Browser no show battery."};}}
+  if(q.includes('vibrate')){if(navigator.vibrate)navigator.vibrate([300,100,300,100,500]);return{text:"📳 Bzzzz!"};}
+  if(q.startsWith('copy ')){let t=qRaw.slice(5);try{await navigator.clipboard.writeText(t);return{text:"📋 Copied: "+t};}catch(e){return{text:"Copy no work for this browser."};}}
+  if(q=='share starlx'||q.includes('share this app')){let data={title:'Starlx AI',text:'Chat with my AI Starlx ⭐',url:location.href};if(navigator.share){navigator.share(data);return{text:"📤 Share don open!"};}return{text:"📤 Copy this link:\n"+location.href};}
+  if(q.includes('take photo')||q.includes('open camera')){let i=document.createElement('input');i.type='file';i.accept='image/*';i.capture='environment';i.click();return{text:"📸 Camera opening..."};}
+  return null;
 }
 async function assistant(qRaw){
   let q=qRaw.toLowerCase().trim();
-  if(q.startsWith('my name is ')){myName=qRaw.slice(11).trim();localStorage.setItem('starlxName',myName);return{text:"Nice one, "+myName+"! I don remember ⭐"};}
-  if(q.includes('what is my name'))return{text:myName?"Your name be "+myName+" ⭐":"You never tell me. Talk: my name is ..."};
-  if(q.startsWith('note:')||q.startsWith('remember ')){let n=qRaw.replace(/^note:|^remember /i,'').trim();notes.push(n);saveAll();return{text:"📝 I don save note: "+n};}
-  if(q.includes('show notes')||q.includes('my notes'))return{text:notes.length?"📝 Your notes:\n"+notes.map(function(n,i){return(i+1)+". "+n;}).join("\n"):"You no get notes yet."};
+  if(q.startsWith('my name is ')){myName=qRaw.slice(11).trim();localStorage.setItem('starlxName',myName);return{text:"Nice one, "+myName+"! Jarvis don lock your name ⭐"};}
+  if(q.includes('what is my name'))return{text:myName?"Your name be "+myName+" ⭐":"Tell me: my name is ..."};
+  if(q.startsWith('note:')||q.startsWith('remember ')){let n=qRaw.replace(/^note:|^remember /i,'').trim();notes.push(n);saveAll();return{text:"📝 Note saved: "+n};}
+  if(q.includes('show notes'))return{text:notes.length?"📝 Notes:\n"+notes.map(function(n,i){return(i+1)+". "+n;}).join("\n"):"No notes yet."};
   if(q.startsWith('todo ')||q.startsWith('add task ')){let t=qRaw.replace(/^todo |^add task /i,'').trim();tasks.push({t:t,done:false});saveAll();return{text:"✅ Task add: "+t};}
-  if(q.includes('show tasks')||q.includes('my tasks'))return{text:tasks.length?"📋 Your tasks:\n"+tasks.map(function(t,i){return(i+1)+". "+(t.done?'✅':'⬜')+" "+t.t;}).join("\n"):"You no get tasks."};
-  if(q.startsWith('done ')){let i=parseInt(q.slice(5))-1;if(tasks[i]){tasks[i].done=true;saveAll();return{text:"🎉 Well done! "+tasks[i].t+" don finish."};}}
+  if(q.includes('show tasks'))return{text:tasks.length?"📋 Tasks:\n"+tasks.map(function(t,i){return(i+1)+". "+(t.done?'✅':'⬜')+" "+t.t;}).join("\n"):"No tasks."};
+  if(q.startsWith('done ')){let i=parseInt(q.slice(5))-1;if(tasks[i]){tasks[i].done=true;saveAll();return{text:"🎉 Done: "+tasks[i].t};}}
   let rem=q.match(/remind me in (\d+) (minute|minutes|min|hour|hours) to (.+)/);
-  if(rem){let ms=parseInt(rem[1])*(rem[2].startsWith('hour')?3600000:60000);reminders.push({text:rem[3],time:Date.now()+ms});saveAll();if(window.Notification)Notification.requestPermission();setTimeout(function(){fireReminder(rem[3]);},ms);return{text:"⏰ Okay! I go remind you in "+rem[1]+" "+rem[2]+": "+rem[3]};}
-  let remAt=q.match(/remind me at (\d{1,2}):(\d{2})\s*(am|pm)? to (.+)/);
-  if(remAt){let d=new Date(),h=parseInt(remAt[1]);if(remAt[3]=='pm'&&h<12)h+=12;d.setHours(h,parseInt(remAt[2]),0,0);if(d<Date.now())d.setDate(d.getDate()+1);reminders.push({text:remAt[4],time:d.getTime()});saveAll();setTimeout(function(){fireReminder(remAt[4]);},d-Date.now());return{text:"⏰ Okay! Reminder set for "+d.toLocaleTimeString()+": "+remAt[4]};}
+  if(rem){let ms=parseInt(rem[1])*(rem[2].startsWith('hour')?3600000:60000);reminders.push({text:rem[3],time:Date.now()+ms});saveAll();if(window.Notification)Notification.requestPermission();setTimeout(function(){fireReminder(rem[3]);},ms);return{text:"⏰ Reminder set in "+rem[1]+" "+rem[2]+": "+rem[3]};}
   if(q.includes('weather'))return{text:await weather()};
   if(q.includes('good morning')||q.includes('briefing')){let txt="🌅 Good morning"+(myName?', '+myName:'')+"!\n📅 "+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});try{txt+="\n\n"+await weather();}catch(e){}let open=tasks.filter(function(t){return!t.done;});txt+="\n\n📋 Tasks: "+(open.length?open.map(function(t){return"\n⬜ "+t.t;}).join(""):"none 🎉");return{text:txt};}
-  if(q=='help'||q.includes('what can you do'))return{text:"⭐ Just gist with me normal!\nTry: tell me a joke / I am bored / I am hungry\n\nAssistant work:\n📝 note: buy credit / show notes\n✅ todo wash clothes / show tasks / done 1\n⏰ remind me in 5 minutes to drink water\n🌤️ weather / 🌅 good morning\n📍 where am i / restaurants near me\n🔍 who is... / what is... (na then I go search online)"};
+  if(q=='help'||q.includes('what can you do'))return{text:"🤖 Jarvis commands:\n▶️ open youtube / whatsapp / tiktok\n🎵 play Shatta Wale\n📞 call 024xxxxxxx\n💚 whatsapp 23324xxxxxxx\n🔦 flashlight on / off\n🔋 battery\n📳 vibrate\n📸 open camera\n📤 share starlx\n📝 note: ... / ✅ todo ...\n⏰ remind me in 5 minutes to ...\n🌤️ weather / 📍 where am i\n\nOr just gist with me normal ⭐"};
   return null;
 }
 async function mapReply(qRaw){
   let q=qRaw.toLowerCase();
   if(q.includes('where am i')||q.includes('my location')){let pos=await getPos(),name=await placeName(pos);return{text:"📍 You dey here:\n"+name+"\n\n🗺️ https://www.google.com/maps?q="+pos.lat+","+pos.lng,map:pos.lat+","+pos.lng};}
-  if(q.includes('near me')||q.includes('nearby')){let place=cleanTopic(qRaw.replace(/near me|nearby/gi,''));let pos=await getPos();return{text:"📍 "+place+" near you:\n🗺️ https://www.google.com/maps/search/"+encodeURIComponent(place)+"/@"+pos.lat+","+pos.lng+",15z",map:place+" near "+pos.lat+","+pos.lng};}
+  if(q.includes('near me')){let place=qRaw.replace(/near me/gi,'').trim();let pos=await getPos();return{text:"📍 "+place+" near you:\n🗺️ https://www.google.com/maps/search/"+encodeURIComponent(place)+"/@"+pos.lat+","+pos.lng+",15z",map:place+" near "+pos.lat+","+pos.lng};}
   let dest='';if(q.includes('directions to'))dest=qRaw.slice(q.indexOf('directions to')+13).trim();else if(q.includes('map of'))dest=qRaw.slice(q.indexOf('map of')+6).trim();
-  if(dest){let link="https://www.google.com/maps/search/"+encodeURIComponent(dest);try{let pos=await getPos();link="https://www.google.com/maps/dir/"+pos.lat+","+pos.lng+"/"+encodeURIComponent(dest);}catch(e){}return{text:"🗺️ "+dest+"\n🧭 "+link,map:dest};}
+  if(dest)return{text:"🗺️ "+dest+"\n🧭 https://www.google.com/maps/search/"+encodeURIComponent(dest),map:dest};
   return null;
 }
-function cleanTopic(q){let t=' '+q.toLowerCase().replace(/\?/g,'')+' ';let phrases=['i want','please','give me','show me','send me','tell me about','who is','what is','picture of','photo of','image of','search for','explain','about','find','latest news','news about'];for(let i=0;i<3;i++)phrases.forEach(function(p){t=t.split(' '+p+' ').join(' ');});return t.trim().replace(/\s+/g,' ')||q;}
+function cleanTopic(q){return q.toLowerCase().replace(/who is|what is|picture of|photo of|search for|tell me about|\?/g,'').trim();}
 async function searchWeb(q){
   let topic=cleanTopic(q),results=[],img='';
   try{let s=await fetchT("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srsearch="+encodeURIComponent(topic));let sj=await s.json();if(sj.query.search.length){let r=await fetchT("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(sj.query.search[0].title));let j=await r.json();if(j.extract)results.push("⭐ "+j.title+"\n\n"+j.extract);if(j.thumbnail)img=j.thumbnail.source;}}catch(e){}
-  try{let url="https://html.duckduckgo.com/html/?q="+encodeURIComponent(topic);let r=await fetchT("https://api.allorigins.win/raw?url="+encodeURIComponent(url));let doc=new DOMParser().parseFromString(await r.text(),'text/html'),links=[];doc.querySelectorAll('.result').forEach(function(it,i){if(i>=5)return;let a=it.querySelector('.result__a'),sn=it.querySelector('.result__snippet');if(a)links.push((i+1)+". "+a.textContent.trim()+"\n"+(sn?sn.textContent.trim():'')+"\n"+a.href);});if(links.length)results.push("🔗 From websites:\n\n"+links.join("\n\n"));}catch(e){}
-  if(!results.length)results.push("I search but answer no clear, check links:");
   results.push("🔍 Google:\nhttps://www.google.com/search?q="+encodeURIComponent(topic));
   return{text:results.join("\n\n"),img:img};
 }
@@ -139,23 +117,24 @@ async function reply(qRaw){
   let q=qRaw.toLowerCase().trim();
   if(q.startsWith('learn:')){let p=q.slice(6).split('=');if(p.length==2){learned[p[0].trim()]=p[1].trim();localStorage.setItem('starlx',JSON.stringify(learned));return{text:"I don learn am! ⭐"};}}
   if(learned[q])return{text:learned[q]};
+  let j=await jarvis(qRaw);if(j)return j;
   let a=await assistant(qRaw);if(a)return a;
   let m=await mapReply(qRaw);if(m)return m;
   if(/^[\d\s\+\-\*\/\.\(\)]+$/.test(q)&&/[\+\-\*\/]/.test(q))return{text:q+" = "+eval(q)};
-  if(q.includes('time')&&q.length<25)return{text:"Time now be "+new Date().toLocaleTimeString()+" ⏰"};
-  let chat=chatReply(qRaw);if(chat)return{text:chat};
-  if(needsSearch(q))return await searchWeb(qRaw);
-  return{text:pick(["Hmm, that one deep o 👀 Tell me more, make I understand you well.","Okay"+(myName?', '+myName:'')+", I hear you. Wetin you think about am yourself?","Interesting gist 😄 Continue, no stop.","I dey follow you... then wetin happen?"])};
+  if(q.includes('picture of')||q.includes('photo of')||q.includes('latest news')||q.startsWith('search '))return await searchWeb(qRaw);
+  try{return{text:await aiBrain(qRaw)};}
+  catch(e){return{text:pick(["Chale my AI brain network slow small 😅 Talk again.","I hear you"+(myName?', '+myName:'')+" 👀 Tell me more.","Hmm interesting, continue make I follow you."])};}
 }
-async function send(){let inp=document.getElementById('inp'),t=inp.value.trim();if(!t)return;add(t,'me',true);inp.value='';let w=add('Starlx dey type... ⭐','bot',false);try{let a=await reply(t);setTimeout(function(){setText(w,a.text,a.img,a.map);save(a.text,'bot',a.img,a.map);speak(a.text);},500);}catch(e){setText(w,''+e);}}
+async function send(){let inp=document.getElementById('inp'),t=inp.value.trim();if(!t)return;add(t,'me',true);inp.value='';scrollDown();let w=add('Starlx dey think... 🤖','bot',false);try{let a=await reply(t);setText(w,a.text,a.img,a.map);save(a.text,'bot',a.img,a.map);speak(a.text);}catch(e){setText(w,''+e);}scrollDown();}
 function save(t,c,img,map){chatHist.push({t:t,c:c,img:img||'',map:map||''});localStorage.setItem('starlxChat',JSON.stringify(chatHist.slice(-50)));}
-function setText(el,t,img,map){el.innerHTML=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>')+(img?'<img src="'+img+'">':'')+(map?'<iframe src="https://maps.google.com/maps?q='+encodeURIComponent(map)+'&output=embed"></iframe>':'');document.getElementById('chat').scrollTop=999999;}
-function add(t,c,doSave,img,map){let d=document.createElement('div');d.className='msg '+c;setText(d,t,img,map);document.getElementById('chat').appendChild(d);if(doSave)save(t,c,img,map);return d;}
-function clearChat(){chatHist=[];localStorage.removeItem('starlxChat');document.getElementById('chat').innerHTML='';add('Chat don clear ⭐','bot',true);}
+function setText(el,t,img,map){el.innerHTML=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>')+(img?'<img src="'+img+'">':'')+(map?'<iframe src="https://maps.google.com/maps?q='+encodeURIComponent(map)+'&output=embed"></iframe>':'');scrollDown();}
+function add(t,c,doSave,img,map){let d=document.createElement('div');d.className='msg '+c;setText(d,t,img,map);document.getElementById('chat').appendChild(d);if(doSave)save(t,c,img,map);scrollDown();return d;}
+function clearChat(){chatHist=[];localStorage.removeItem('starlxChat');document.getElementById('chat').innerHTML='';add('Chat don clear. Jarvis ready 🤖','bot',true);}
 scheduleReminders();
 if(chatHist.length)chatHist.forEach(function(m){add(m.t,m.c,false,m.img,m.map);});
-else add('Chale! I be Starlx ⭐ Make we gist normal, I no go search Google for everything again 😂\nTry: tell me a joke','bot',true);
+else add('Jarvis mode active 🤖⭐\nGist with me normal, or command me:\nopen youtube • play music • battery • flashlight on\nTalk help for all commands.','bot',true);
 document.getElementById('inp').addEventListener('keydown',function(e){if(e.key=='Enter')send();});
+scrollDown();
 </script>
 </body>
 </html>
