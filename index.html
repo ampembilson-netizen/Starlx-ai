@@ -23,14 +23,14 @@ header h1{margin:0;font-size:24px}header p{margin:4px;color:#b9b9d6;font-size:13
 </style>
 </head>
 <body>
-<header><h1>🔮 Starlx AI</h1><p>Jarvis v29 Voice + Dictionary ⭐ Accra, Ghana</p></header>
+<header><h1>🔮 Starlx AI</h1><p>Jarvis v30 Memory ⭐ Accra, Ghana</p></header>
 <div id="chips">
 <button onclick="quick('voice on')">🔊 Voice on</button>
 <button onclick="quick('define courage')">📖 Define courage</button>
+<button onclick="quick('what do you remember')">💾 Memory</button>
 <button onclick="quick('weather')">🌦️ Weather</button>
 <button onclick="quick('quiz')">🧠 Quiz</button>
-<button onclick="quick('differentiate 3x2+2x+5')">📐 Differentiate</button>
-<button onclick="quick('capital of japan')">🌍 Capital</button>
+<button onclick="quick('translate water to twi')">🇬🇭 Twi</button>
 <button onclick="quick('help')">🆘 Help</button>
 </div>
 <div id="chat"></div>
@@ -42,7 +42,9 @@ header h1{margin:0;font-size:24px}header p{margin:4px;color:#b9b9d6;font-size:13
 <script>
 const chat=document.getElementById('chat'),inp=document.getElementById('inp');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function add(t,me){const d=document.createElement('div');d.className='msg '+(me?'me':'bot');d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function add(t,me){const d=document.createElement('div');d.className='msg '+(me?'me':'bot');d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+if(!window.loading&&!t.includes('dey think')){let h=JSON.parse(localStorage.getItem('starlxChat')||'[]');h.push({t,me});localStorage.setItem('starlxChat',JSON.stringify(h.slice(-50)))}
+return d}
 function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}}
 
 async function brain(raw){
@@ -88,7 +90,7 @@ async function brain(raw){
  if(/are you human|are you real/.test(t))return 'I be AI boss, but my loyalty real die ⭐';
  if(/school/.test(t))return 'School matter 📚 Which subject sweet pass boss?';
  if(/football|soccer/.test(t))return 'Football ⚽ Which team you dey support boss?';
- if(/what can you do|help/.test(t))return 'I fit gist, voice, dictionary, weather, quiz, games, calculator, Physics, Maths, Chemistry, Biology, English, History, Geography ⭐ Try: define courage';
+ if(/what can you do|help/.test(t))return 'I fit gist, voice, memory, dictionary, weather, quiz, games, calculator, Physics, Maths, Chemistry, Biology, English, History, Geography, ICT, Twi ⭐ Try: remember that I like waakye';
 
  if(t.includes('time'))return 'Time be '+new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})+' for Accra 🕐';
  if(t.includes('date')||t==='today')return 'Today be '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' 📅';
@@ -184,7 +186,6 @@ async function brain(raw){
  if(/torque/.test(t)&&nums.length>=2)return '🔩 Torque = '+(nums[0]*nums[1])+' Nm boss';
  if(/ohm/.test(t))return '🔌 Ohm law: V = IR boss.';
 
- // Dictionary
  let dw=t.match(/(?:define|meaning of|what does)\s+([a-z]+)/);
  if(dw){
    try{
@@ -202,7 +203,6 @@ async function brain(raw){
    catch(e){return 'Network wahala boss.'}
  }
 
- // English, History, Geography
  if(/\bnoun\b/.test(t))return '📚 Noun na name of person, place, or thing boss.';
  if(/\bverb\b/.test(t))return '📚 Verb na action word: run, chop, code boss.';
  if(/adjective/.test(t))return '📚 Adjective dey describe noun: big star boss.';
@@ -218,6 +218,39 @@ async function brain(raw){
  if(/volta/.test(t))return '🇬🇭 Volta River, Akosombo Dam dey there boss.';
  if(/continent/.test(t))return '🌍 Africa, Asia, Europe, North America, South America, Australia, Antarctica boss.';
  if(/world war/.test(t))return '📜 WWII: 1939-1945 boss 🇬🇭';
+
+ // Memory
+ let mem=t.match(/remember (?:that )?(.+)/);
+ if(mem){let f=JSON.parse(localStorage.getItem('starlxFacts')||'[]');f.push(mem[1]);localStorage.setItem('starlxFacts',JSON.stringify(f));return '💾 Saved boss! I go remember: '+mem[1]}
+ if(/what do you remember|your memory/.test(t)){let f=JSON.parse(localStorage.getItem('starlxFacts')||'[]');return f.length?'💾 I remember:\n• '+f.join('\n• '):'Memory empty boss. Talk: remember that I like jollof'}
+ if(/clear chat|forget everything/.test(t)){localStorage.removeItem('starlxChat');localStorage.removeItem('starlxFacts');chat.innerHTML='';return '🧹 Memory clear boss, fresh start ⭐'}
+ let fav=t.match(/my favou?rite (\w+) is (\w+)/);
+ if(fav){localStorage.setItem('fav_'+fav[1],fav[2]);return '⭐ Saved! Your favorite '+fav[1]+' na '+fav[2]+' boss.'}
+ let favQ=t.match(/my favou?rite (\w+)/);
+ if(favQ){const v=localStorage.getItem('fav_'+favQ[1]);return v?'Your favorite '+favQ[1]+' na '+v+' boss ⭐':'You never tell me. Talk: my favorite food is waakye'}
+
+ // Word tools
+ if(/spell (\w+)/.test(t)){const w=t.match(/spell (\w+)/)[1];return '🔤 '+w.toUpperCase().split('').join('-')+' boss'}
+ if(/reverse (\w+)/.test(t)){const w=t.match(/reverse (\w+)/)[1];return '🔄 '+w.split('').reverse().join('')+' boss'}
+ if(/how many letters in (\w+)/.test(t)){const w=t.match(/how many letters in (\w+)/)[1];return '🔤 '+w+' get '+w.length+' letters boss'}
+
+ // ICT
+ if(/\bhtml\b/.test(t))return '💻 HTML na skeleton of website boss.';
+ if(/\bcss\b/.test(t))return '🎨 CSS na style: colors, layout, beauty boss.';
+ if(/javascript|\bjs\b/.test(t))return '⚡ JavaScript na brain of website. Starlx brain na JS boss 🔮';
+ if(/\bcpu\b|processor/.test(t))return '🧠 CPU na brain of computer boss.';
+ if(/\bram\b/.test(t))return '💾 RAM na short-term memory boss.';
+ if(/internet/.test(t))return '🌐 Internet na network of computers worldwide boss.';
+
+ // Twi
+ if(/translate (\w+) to twi/.test(t)){const w=t.match(/translate (\w+) to twi/)[1];
+   const twi={hello:'Maakye / Akwaaba',thank:'Medaase',water:'Nsuo',food:'Aduane',love:'Ɔdɔ',friend:'Adamfo',house:'Fie',money:'Sika',god:'Onyame',good:'Pa'};
+   return twi[w]?'🇬🇭 '+w+' for Twi na: '+twi[w]+' boss':'Ei boss, that word no dey my Twi list yet 😅';}
+
+ // Life calculators
+ if(/born in (\d{4})/.test(t)){const y=+(t.match(/born in (\d{4})/)[1]);return '🎂 You be about '+(new Date().getFullYear()-y)+' years boss ⭐'}
+ if(/days until christmas/.test(t)){const now=new Date(),x=new Date(now.getFullYear(),11,25);if(x<now)x.setFullYear(x.getFullYear()+1);return '🎄 '+Math.ceil((x-now)/86400000)+' days to Christmas boss!'}
+ if(/(\d+) dollars? to cedis?/.test(t)){const m=t.match(/(\d+) dollars?/);return '💵 Approx: $'+m[1]+' ≈ GH₵'+(m[1]*15)+' boss (rate dey change o)'}
 
  let cv=t.match(/(\d+(?:\.\d+)?)\s*km to miles/);
  if(cv)return '📏 '+cv[1]+' km = '+(cv[1]*0.621).toFixed(2)+' miles boss';
@@ -243,7 +276,7 @@ async function send(){
  add(t,true);inp.value='';
  const wait=add('Starlx dey think... ⭐',false);
  wait.textContent=await brain(t);chat.scrollTop=chat.scrollHeight;
- if(window.voiceOn)speak(wait.textContent.replace(/[⭐🔮🇬🇭📖🔊]/g,''));
+ if(window.voiceOn)speak(wait.textContent.replace(/[⭐🔮🇬🇭📖🔊💾]/g,''));
 }
 function quick(t){inp.value=t;send()}
 inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
@@ -255,7 +288,10 @@ function listen(){
  r.onerror=()=>add('I no hear am well boss 🎤',false);
  r.start();
 }
-add('⭐ Akwaaba boss! Starlx v29 Voice + Dictionary don land. Try: voice on, then define courage',false);
+window.loading=true;
+(JSON.parse(localStorage.getItem('starlxChat')||'[]')).forEach(m=>add(m.t,m.me));
+window.loading=false;
+add('⭐ Welcome back boss! Starlx v30 Memory don land 💾 Try: remember that I like waakye',false);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
