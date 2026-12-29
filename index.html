@@ -25,7 +25,7 @@ header h1{margin:0;font-size:24px}header p{margin:4px;color:#b9b9d6;font-size:13
 </style>
 </head>
 <body>
-<header><div id="orb"></div><h1>Starlx AI</h1><p>v35 Direct Answer + Links ⭐ Accra, Ghana</p></header>
+<header><div id="orb"></div><h1>Starlx AI</h1><p>v36 Brain First, Search Last ⭐ Accra, Ghana</p></header>
 <div id="chips">
 <button onclick="quick('voice on')">🔊 Voice on</button>
 <button onclick="quick('who is Albert Einstein')">🌐 Search online</button>
@@ -53,7 +53,7 @@ return d}
 function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}}
 
 async function brain(raw){
- var t=raw.toLowerCase().trim();
+ var t=raw.toLowerCase().trim().replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
  var wn={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,twenty:20,hundred:100};
  Object.keys(wn).forEach(function(w){t=t.replace(new RegExp('\\b'+w+'\\b','g'),wn[w])});
  t=t.replace(/wetin|watin/g,'what').replace(/abeg|please|pls/g,'')
@@ -233,6 +233,7 @@ async function brain(raw){
  if(/^(no|nah)\b/.test(t))return 'Okay boss ⭐';
  if(/okay|^ok$/.test(t))return 'Correct ⭐ Next move?';
 
+ if(/^[\d\s+\-*/().%]+$/.test(t))return '🧮 Try am like: 4*4/2 boss';
  var topic=t.replace(/what is|who is|where is|when is|why is|how is|tell me about|search for|search|find|explain|tge|the|biological name of|scientific name of|\?/g,'').trim();
  if(topic.length>2){
    var qq=encodeURIComponent(topic);
@@ -282,7 +283,7 @@ try{
  hist.forEach(function(m){add(m.t,m.me)});
  window.loading=false;
 }catch(e){window.loading=false}
-add('⭐ Welcome boss! Starlx v35 don land. Direct answer + links 🌐',false);
+add('⭐ Welcome boss! Starlx v36 don land. Brain first, search last 🌐',false);
 </script>
 </body>
 </html>
