@@ -15,7 +15,7 @@ header small{display:block;font-size:11px;color:#cbd5e1}
 input{flex:1;padding:12px;border:0;border-radius:20px;font-size:16px;min-width:0}
 button{border:0;border-radius:20px;padding:0 13px;background:#f59e0b;font-weight:bold}
 </style></head><body>
-<header>⭐ Starlx v60 <small>🧠 Memory • 🖼️ Pictures • 🔗 Link Summary • 📍 Weather • 💬 Gist</small></header>
+<header>⭐ Starlx v60 <small>🧠 Memory+Teach • 🖼️ Pictures • 🔗 Link Summary • 📍 Weather • 💬 Gist</small></header>
 <div id="chat"></div>
 <div class="bar">
 <button onclick="document.getElementById('pic').click()">📸</button>
@@ -80,6 +80,8 @@ university:'🎓 calculus matrix quantum organic statistics'};
 const GIST=[
 [/how far|how are you|weytin dey sup|how body/,['Chale I dey fine paa 😎 You nko?','I dey kampe 🔥 Weytin dey sup?']],
 [/^(hello|hi|hey|yo|chale|boss)\b/,['Yo chale ⭐ Weytin dey sup?','Eii 😎 Gist me']],
+[/it'?s okay|its okay|it'?s ok|its ok|no wahala|e be okay|is okay/,['Okay okay 😎 No wahala boss','Bet ⭐ We dey alright']],
+[/^(ok|okay|alright|cool|fine)$/,['Cool cool 😎 Next weytin?','Alright boss ⭐']],
 [/\beii+\b|herh/,['Eiiiii 😂 Weytin happen?']],[/bore|bored/,['Bore yawa 😭 Joke, gist or draw dragon?']],
 [/joke/,['Why kenkey no fight? E wrap matter 😂','Why maths book sad? Plenty problems 😭']],
 [/tired|sleepy/,['Rest small 😴 Body no be firewood']],[/sad|cry/,['I dey here ❤️ Weytin happen?']],
@@ -90,10 +92,9 @@ const GIST=[
 [/school.*hard|exam/,['School hard but you harder 💪 waec physics']],
 [/love|crush/,['Love matter ❤️😂 Gist me']],[/football|arsenal|chelsea|black stars/,['Football ⚽ Which team you support?']],
 [/music|sarkodie|shatta|stonebwoy/,['🎵 Type open youtube Sarkodie']],[/sorry/,['No wahala ❤️']],[/please/,['Say less ⭐']]];
-const GIST_FALLBACK=['Eii 😂 I hear you, that one no dey offline brain. Type YES make I search summarize?',
-'Chale deep o 👀 Type YES make I gather online?','Herh 😎 learn word = meaning, or YES search?'];
+const GIST_FALLBACK=['Eii 😂 I hear you, that one no dey offline brain. Teach me: teach word => reply, or type YES search?',
+'Chale deep o 👀 Teach me or YES gather online?','Herh 😎 learn word = meaning, teach word => reply, or YES search?'];
 
-// 🧠 MEMORY
 function memoryHandle(t,l){let m=l.match(/my name is ([a-z]+)|my name be ([a-z]+)|call me ([a-z]+)/);
  if(m){let n=m[1]||m[2]||m[3];memory.name=n[0].toUpperCase()+n.slice(1);saveMemory();
   addMsg('bot','🧠 Saved! How far '+memory.name+' 😎 I go remember you.');return true}
@@ -111,7 +112,6 @@ function memoryHandle(t,l){let m=l.match(/my name is ([a-z]+)|my name be ([a-z]+
   addMsg('bot','🧠 Noted '+boss()+' 😎 '+t.trim());return true}
  return false;}
 
-// 🖼️ PICTURES
 async function searchImage(q){let wait=addMsg('bot','🖼️ Dey search picture: '+q);
  try{let url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+
    encodeURIComponent(q+' filetype:bitmap')+'&gsrnamespace=6&gsrlimit=3&prop=imageinfo&iiprop=url&iiurlwidth=800&format=json&origin=*';
@@ -130,7 +130,6 @@ function pictureHandle(t,l){let m=l.match(/^(?:generate image|create image|draw|
  m=l.match(/^(?:image of|picture of|photo of|show me|search image|find image)\s+(.+)/);
  if(m){searchImage(m[1]);return true}return false;}
 
-// 📍 WEATHER
 function locationTimeWeather(){addMsg('bot','📍 Dey check location + weather...');
  navigator.geolocation.getCurrentPosition(async p=>{
   let lat=p.coords.latitude,lon=p.coords.longitude,time=new Date().toLocaleString('en-GH'),place='Your location';
@@ -144,7 +143,6 @@ function locationTimeWeather(){addMsg('bot','📍 Dey check location + weather..
   }catch(e){addMsg('bot','📍 '+place+'\n🕐 '+time+'\n🌡️ Weather no load')}
  },()=>addMsg('bot','❌ Location blocked. Allow location for browser.'));}
 
-// 🔍 SUMMARIZE
 function summarize(text,query){
  let words=query.toLowerCase().replace(/what is|who is|latest|search|https?:\/\/\S+|\?/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>2);
  let sents=text.replace(/\s+/g,' ').match(/[^.!?]+[.!?]+/g)||[text];
@@ -166,7 +164,6 @@ async function gatherAndSummarize(q){let wait=addMsg('bot','🔍 Dey gather + su
  wait.textContent='🔍⭐ Summary: '+q+'\n\n'+summarize(texts.join(' '),q).slice(0,5).map(p=>'• '+p).join('\n')+
   (sources.length?'\n\n📚 '+sources.slice(0,3).join('\n'):'');}
 
-// 🔗 LINK SUMMARY, SOCIAL EXCLUDED
 async function summarizeLink(url){let wait=addMsg('bot','🔗 Dey gather from link + summarize...\n'+url);
  try{let r=await fetch('https://r.jina.ai/'+url);if(!r.ok)throw 0;
   let text=(await r.text()).replace(/!\[.*?\]\(.*?\)/g,' ').replace(/\[(.*?)\]\(.*?\)/g,'$1')
@@ -308,7 +305,9 @@ chemistry:{q:'Acid pH? A)7 B)Above7 C)Below7 D)14',a:'c',e:'Below7'},
 mathematics:{q:'2x+6=14 A)3 B)4 C)5 D)10',a:'b',e:'x=4'}};
 
 async function handle(t){let l=t.toLowerCase().trim();
- if(pendingSearch&&/^(yes|yeah|ok|search)$/.test(l)){let q=pendingSearch;pendingSearch=null;return gatherAndSummarize(q)}
+ // taught replies first, so teach fit override
+ for(let k in learned)if(l===k)return addMsg('bot',learned[k]);
+ if(pendingSearch&&/^(yes|yeah|search)$/.test(l)){let q=pendingSearch;pendingSearch=null;return gatherAndSummarize(q)}
  if(pendingSearch&&l==='open link'){window.open(pendingSearch,'_blank');pendingSearch=null;return addMsg('bot','🔗 Opened')}
  if(pendingSearch&&/^(no|nope|cancel)$/.test(l)){pendingSearch=null;return addMsg('bot','👍 Gist continue '+boss())}
  if(linkHandle(t))return;
@@ -316,11 +315,15 @@ async function handle(t){let l=t.toLowerCase().trim();
  if(memoryHandle(t,l))return;
  if(pictureHandle(t,l))return;
  if(l.includes('save my voice'))return saveVoiceprint();
- if(l==='help')return addMsg('bot','⭐ v60\n🧠 my name is ... / remember ... / what do you remember\n🖼️ image of Accra / draw dragon\n🔗 paste news link → summary (social open normal)\n📍 where am i / weather / temperature / humidity\n💬 how far bore joke hungry\n🔍 search quantum → yes\n🎓 differentiate x^3+2x\n⚡ open youtube / whatsapp 024xxxx hello / vibrate / battery / alarm 7:00\n📚 physics biology chemistry engineering english mathematics government geography university\n📸🎤 waec physics');
+ if(l==='help')return addMsg('bot','⭐ v60\n🧠 my name is ... / remember ... / what do you remember\n🎓 teach chale => Eii chaleee 🔥\n🎓 learn kenkey = Ghana food\n🖼️ image of Accra / draw dragon\n🔗 paste news link → summary (social open normal)\n📍 where am i / weather / temperature / humidity\n💬 how far / it\'s okay / bore / joke\n🔍 search quantum → yes\n⚡ open youtube / whatsapp 024xxxx hello / vibrate / battery\n📚 physics biology chemistry engineering english mathematics government geography university\n📸🎤 waec physics');
  if(l.includes('where am i')||l.includes('my location')||l.includes('temperature')||
     l.includes('humidity')||l==='weather'||l.includes('weather here'))return locationTimeWeather();
  if(l.includes('exact time')||l==='time')return addMsg('bot','🕐 '+new Date().toLocaleString('en-GH'));
  if(await action(t,l))return;
+ if(l.startsWith('teach ')&&t.includes('=>')){let p=t.slice(6).split('=>');
+  learned[p[0].trim().toLowerCase()]=p[1].trim();
+  localStorage.setItem('starlx',JSON.stringify(learned));
+  return addMsg('bot','🧠 Taught '+boss()+'! Talk "'+p[0].trim()+'" make you see.');}
  if(l.startsWith('learn ')&&t.includes('=')){let p=t.slice(6).split('=');
   learned[p[0].trim().toLowerCase()]=p[1].trim();localStorage.setItem('starlx',JSON.stringify(learned));
   return addMsg('bot','🧠 Learned');}
