@@ -14,11 +14,11 @@ header small{display:block;font-size:11px;color:#cbd5e1}
 input{flex:1;padding:12px;border:0;border-radius:20px;font-size:16px}
 button{border:0;border-radius:20px;padding:0 14px;background:#f59e0b;font-weight:bold;cursor:pointer}
 </style></head><body>
-<header>⭐ Starlx FULL <small>Mega Brain • Action • Live Score • Location • Time</small></header>
+<header>⭐ Starlx FULL <small>Gist • Search • Brain • Action • Live Score</small></header>
 <div id="chat"></div>
 <div class="bar">
 <button onclick="voice()">🎤</button>
-<input id="inp" placeholder="Ask or tell Starlx to do..." onkeydown="if(event.key=='Enter')send()">
+<input id="inp" placeholder="Gist, ask, or search..." onkeydown="if(event.key=='Enter')send()">
 <button onclick="send()">Send</button>
 </div>
 <script>
@@ -26,6 +26,7 @@ const chat=document.getElementById('chat'),inp=document.getElementById('inp');
 let learned=JSON.parse(localStorage.getItem('starlx')||'{}'),waec=null,waecScore=0;
 let history=JSON.parse(localStorage.getItem('starlx_history')||'[]');
 const MEGA_BRAIN=`You are Starlx, powerful friendly AI from Ghana. Knowledge: physics biology chemistry maths English engineering history government geography sports entertainment coding business technology culture art music cooking languages. Teach nursery to university, solve step by step, write code essay poem letter CV, translate English Pidgin Twi Ga Ewe French, summarize, brainstorm, advise, WAEC/BECE quiz. Detect level+subject. Nursery simple emojis, SHS WAEC style, university deep. Small Pidgin if user uses Pidgin. Brief unless asked full. No lie if unsure. Call user boss sometimes.`;
+const GIST_BRAIN=`You are Starlx in FULL GIST MODE, Ghana street paddy. Talk Ghana Pidgin + slang: chale, herh, eii, aswear, no be small, yawa, bore, chill, make we, na wa. Be funny, warm, banter small, roast gentle no insult. Talk football, school, money, relationship gist, jokes, daily life. Ask follow-up question make gist continue. Short chat style, emojis small. Remember context. Call user boss/chale. No lecture, no teacher mode unless user ask school question.`;
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function addMsg(who,t){
  let d=document.createElement('div');d.className='msg '+who;
@@ -68,40 +69,31 @@ function calc(t){
  }
  return null;
 }
-async function brain(q){
- let{level,subject}=detect(q.toLowerCase());
- let wait=addMsg('bot',`${LI[level]} • ${subject}\n🧠 Starlx dey think...`);
- history.push('User: '+q);history=history.slice(-12);
+async function ai(prompt,wait,prefix=''){
  try{
-  let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(MEGA_BRAIN+'\n\n'+history.join('\n')+'\nStarlx:'));
+  let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt));
   let ans=(await r.text()).slice(0,3000);
-  history.push('Starlx: '+ans.slice(0,600));
+  history.push('Starlx: '+ans.slice(0,600));history=history.slice(-14);
   localStorage.setItem('starlx_history',JSON.stringify(history));
-  wait.innerHTML=esc(`${LI[level]} • ${subject}\n`+ans);
+  wait.innerHTML=esc(prefix+ans);
  }catch(e){wait.textContent='Network wahala boss, try again.'}
  chat.scrollTop=chat.scrollHeight;
 }
-const GIST=['good job','thank','hello','hi','hey','how are you','good morning','bye','chill','e good','i love you','love you','miss you','marry me','who are you','your name'];
-function gistReply(l){
- if(l.includes('love you'))return 'Aww thank you boss ❤️⭐ Starlx love you too, as your AI paddy!';
- if(l.includes('who are you')||l.includes('your name'))return 'Na me be Starlx ⭐ FULL Mega Brain + Action AI!';
- if(l.includes('good job')||l.includes('thank'))return 'Thank you boss 🙏⭐';
- if(l.includes('how are you'))return 'I dey fine boss 😎 You nko?';
- if(l.includes('chill'))return 'Okay boss, I don chill 😎';
- if(l.includes('e good'))return 'E good pass! 🔥';
- return 'Yo boss 😎⭐ Ask me anything.';
+async function brain(q){
+ let{level,subject}=detect(q.toLowerCase());
+ let wait=addMsg('bot',`${LI[level]} • ${subject}\n🧠 Starlx dey think...`);
+ history.push('User: '+q);
+ ai(MEGA_BRAIN+'\n\n'+history.join('\n')+'\nStarlx:',wait,`${LI[level]} • ${subject}\n`);
+}
+async function gist(q){
+ let wait=addMsg('bot','😂 Gist mode...');
+ history.push('User: '+q);
+ ai(GIST_BRAIN+'\n\n'+history.join('\n')+'\nStarlx:',wait,'');
+}
+function isGist(l){
+ return /chale|herh|eii|aswear|yawa|bore|bored|joke|gist|lol|😂|i dey|you dey|wetin|how far|sup|yo|hello|hi|hey|how are you|good morning|good afternoon|good evening|bye|chill|e good|i love you|love you|miss you|marry me|who are you|your name|thank|good job|nice|cool|wow|tired|hungry|money no dey|sapa|football banter|roast me/.test(l);
 }
 const WAEC={physics:{q:'Unit of force?\nA) Joule B) Newton C) Watt D) Volt',a:'b',e:'Newton'},biology:{q:'Powerhouse of cell?\nA) Nucleus B) Ribosome C) Mitochondria D) Vacuole',a:'c',e:'Mitochondria'},chemistry:{q:'Symbol for Sodium?\nA) S B) So C) Na D) N',a:'c',e:'Na'},mathematics:{q:'2x+6=14, x=?\nA) 3 B) 4 C) 5 D) 10',a:'b',e:'x=4'},english:{q:'Synonym of rapid?\nA) slow B) fast C) weak D) late',a:'b',e:'Fast'},history:{q:'Ghana independence?\nA) 1957 B) 1960 C) 1945 D) 1979',a:'a',e:'1957'},government:{q:'Head of Ghana government?\nA) Speaker B) President C) Chief Justice D) IGP',a:'b',e:'President'},geography:{q:'Longest river in Africa?\nA) Volta B) Congo C) Nile D) Niger',a:'c',e:'Nile'},sports:{q:'Players per team?\nA) 9 B) 10 C) 11 D) 12',a:'c',e:'11'},engineering:{q:'Unit of current?\nA) Volt B) Ohm C) Ampere D) Watt',a:'c',e:'Ampere'}};
-async function searchWiki(q){
- addMsg('bot','🔍 Searching: '+q);
- try{
-  let r=await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages&exintro&explaintext&piprop=original&titles='+encodeURIComponent(q)+'&format=json&origin=*');
-  let j=await r.json(),p=Object.values(j.query.pages)[0];
-  if(p.extract){addMsg('bot','⭐ '+p.title+'\n'+p.extract.slice(0,800)+'\nhttps://en.wikipedia.org/wiki/'+encodeURIComponent(p.title));
-   if(p.original)addImage(p.original.source,'📸 '+p.title);return;}
- }catch(e){}
- brain(q);
-}
 async function searchImage(q){
  addMsg('bot','🖼️ Searching image: '+q);
  try{
@@ -112,7 +104,31 @@ async function searchImage(q){
  addMsg('bot','No image found. Try: draw '+q);
 }
 function genImage(q){addMsg('bot','🎨 Generating: '+q);addImage('https://image.pollinations.ai/prompt/'+encodeURIComponent(q)+'?width=1024&height=1024&nologo=true','🎨 '+q)}
-// 📍 EXACT LOCATION
+// 🔍 FULL ONLINE SEARCH + SUMMARIZE
+async function webSearch(q){
+ let wait=addMsg('bot','🔍 Starlx dey search online: '+q+'\n🧠 Then I go summarize am...');
+ let results=[];
+ try{
+  let r=await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1');
+  let j=await r.json();
+  if(j.AbstractText)results.push(j.Heading+': '+j.AbstractText+' Source: '+j.AbstractURL);
+  (j.RelatedTopics||[]).slice(0,5).forEach(x=>{if(x.Text)results.push(x.Text+' '+(x.FirstURL||''))});
+ }catch(e){}
+ try{
+  let r=await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(q)+'&srlimit=5&format=json&origin=*');
+  let j=await r.json();
+  j.query.search.forEach(item=>{
+   results.push(item.title+': '+item.snippet.replace(/<[^>]+>/g,'')+' https://en.wikipedia.org/wiki/'+encodeURIComponent(item.title));
+  });
+ }catch(e){}
+ try{
+  let url=q.match(/https?:\/\/[^\s]+/);
+  if(url){let r=await fetch('https://r.jina.ai/'+url[0]);results.push((await r.text()).slice(0,3000));}
+ }catch(e){}
+ if(!results.length){wait.textContent='🔍 No direct result, make brain try...';return brain(q)}
+ history.push('User search: '+q);
+ ai(`You are Starlx. User command: "${q}". Search results:\n${results.join('\n\n').slice(0,5000)}\n\nSummarize based on command. Small Ghana Pidgin. Main points, then Sources links. No lie beyond results.`,wait,'🔍⭐ Search Summary\n\n');
+}
 function getLocation(){
  addMsg('bot','📍 Dey find your location... allow permission boss');
  if(!navigator.geolocation)return addMsg('bot','Location no dey this browser');
@@ -120,19 +136,15 @@ function getLocation(){
   let lat=p.coords.latitude,lon=p.coords.longitude,acc=Math.round(p.coords.accuracy),place='';
   try{
    let r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
-   let j=await r.json();
-   place=`${j.locality||''}, ${j.city||''}, ${j.principalSubdivision||''}, ${j.countryName||''}`;
+   let j=await r.json();place=`${j.locality||''}, ${j.city||''}, ${j.principalSubdivision||''}, ${j.countryName||''}`;
   }catch(e){}
   addMsg('bot',`📍 Your exact location:\n${place}\nLatitude: ${lat}\nLongitude: ${lon}\nAccuracy: ±${acc}m\nhttps://maps.google.com/?q=${lat},${lon}`);
- },()=>addMsg('bot','❌ You block location boss. Allow am for browser settings.'),
- {enableHighAccuracy:true,timeout:10000});
+ },()=>addMsg('bot','❌ You block location boss.'),{enableHighAccuracy:true,timeout:10000});
 }
-// 🕐 EXACT TIME
 function exactTime(){
  let d=new Date();
- addMsg('bot',`🕐 Exact time:\n${d.toLocaleTimeString('en-GH',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}\n📅 ${d.toLocaleDateString('en-GH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}\n🌍 Timezone: ${Intl.DateTimeFormat().resolvedOptions().timeZone}`);
+ addMsg('bot',`🕐 Exact time:\n${d.toLocaleTimeString('en-GH',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}\n📅 ${d.toLocaleDateString('en-GH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}\n🌍 ${Intl.DateTimeFormat().resolvedOptions().timeZone}`);
 }
-// ⚽ LIVE SCORE
 async function liveScore(q=''){
  let wait=addMsg('bot','⚽ Dey check live score...');
  try{
@@ -142,24 +154,24 @@ async function liveScore(q=''){
   let games=(j.events||[]).filter(g=>!q||(g.strHomeTeam+' '+g.strAwayTeam+' '+g.strLeague).toLowerCase().includes(q.toLowerCase())).slice(0,10);
   if(!games.length){wait.textContent='⚽ No match found today for: '+(q||'football');return}
   wait.textContent='⚽ LIVE / TODAY SCORE\n\n'+games.map(g=>`${g.strLeague}\n${g.strHomeTeam} ${g.intHomeScore??'-'} - ${g.intAwayScore??'-'} ${g.strAwayTeam}\n🕐 ${g.strTime||''} ${g.strStatus||''}`).join('\n\n');
- }catch(e){wait.textContent='⚽ Score network wahala, try again boss'}
+ }catch(e){wait.textContent='⚽ Score network wahala boss'}
 }
 async function handle(t){
  let l=t.toLowerCase().trim();
  if(waec&&/^[abcd]$/.test(l)){let ok=l===waec.a;if(ok)waecScore++;addMsg('bot',(ok?'✅ Correct! ':'❌ Wrong. ')+waec.e+'\n🏆 Score: '+waecScore);waec=null;return}
  if(l==='forget'){history=[];localStorage.removeItem('starlx_history');return addMsg('bot','🧠 Memory cleared')}
  if(l==='clear'){chat.innerHTML='';return addMsg('bot','🧹 Chat cleared ⭐')}
- if(l==='help')return addMsg('bot','⭐ STARLX FULL\n🧠 teach me ABC / photosynthesis / quantum / write essay / code / translate Twi\n📚 waec physics\n🧮 12 x 8\n🎨 draw a lion / show image of Accra\n⚽ live score / live score Arsenal\n📍 where am i\n🕐 exact time\n⚡ open youtube Sarkodie / map Accra Mall / call 024... / timer 10 / say hello / share');
+ if(l==='help')return addMsg('bot','⭐ STARLX FULL\n😂 GIST: chale I dey bore, tell me joke\n🔍 SEARCH: search latest Ghana news, paste link\n🧠 teach me ABC / photosynthesis / quantum\n📚 waec physics\n🧮 12 x 8\n🎨 draw a lion\n⚽ live score\n📍 where am i\n🕐 exact time\n⚡ open youtube Sarkodie / map Accra Mall / timer 10 / say hello');
  if(l.startsWith('waec')||l.startsWith('bece')){let s=Object.keys(WAEC).find(x=>l.includes(x))||'mathematics';waec=WAEC[s];return addMsg('bot','📚 WAEC '+s+'\n'+waec.q+'\nReply A B C or D')}
  if(l.startsWith('learn ')&&t.includes('=')){let p=t.slice(6).split('=');learned[p[0].trim().toLowerCase()]=p[1].trim();localStorage.setItem('starlx',JSON.stringify(learned));return addMsg('bot','🧠 Learned: '+p[0].trim())}
  if(learned[l])return addMsg('bot','⭐ '+learned[l]);
- // 📍🕐⚽ LIVE
  if(l==='location'||l.includes('where am i')||l.includes('my location'))return getLocation();
  if(l==='time'||l.includes('exact time')||l.includes('what time'))return exactTime();
  if(l==='date'||l.includes('today date'))return exactTime();
  if(l.includes('live score')||l.includes('football score')||l.startsWith('score'))return liveScore(t.replace(/live score|football score|score/i,'').trim());
+ if(l.startsWith('search ')||l.startsWith('google ')||l.includes('latest news')||l.includes('news today'))return webSearch(t.replace(/^search|^google/i,'').trim());
+ if(l.includes('http://')||l.includes('https://'))return webSearch(t);
  let c=calc(t);if(c)return addMsg('bot',c);
- // ⚡ ACTIONS
  if(l.startsWith('open youtube')){window.open('https://youtube.com/results?search_query='+encodeURIComponent(t.slice(12)),'_blank');return addMsg('bot','▶️ Opening YouTube')}
  if(l.startsWith('open tiktok')){window.open('https://tiktok.com/search?q='+encodeURIComponent(t.slice(11)),'_blank');return addMsg('bot','🎵 Opening TikTok')}
  if(l.startsWith('open whatsapp')){window.open('https://wa.me/','_blank');return addMsg('bot','💬 Opening WhatsApp')}
@@ -176,9 +188,8 @@ async function handle(t){
  if(l==='vibrate'){navigator.vibrate&&navigator.vibrate(300);return addMsg('bot','📳 Bzzz!')}
  if(l.startsWith('draw '))return genImage(t.slice(5));
  if(l.startsWith('show image')||l.startsWith('image of'))return searchImage(t.replace(/show image of|show image|image of/i,'').trim());
- if(GIST.some(g=>l===g||l.includes(g)))return addMsg('bot',gistReply(l));
- if(/^(who is|what is|tell me about)/.test(l)&&l.split(' ').length<=6)return searchWiki(t.replace(/who is|what is|tell me about/i,'').trim());
+ if(isGist(l))return gist(t);
  brain(t);
 }
-addMsg('bot','Yo boss ⭐ STARLX v47 FULL 🔥\n⚽ live score • 📍 where am i • 🕐 exact time\nType: help');
+addMsg('bot','Yo chale ⭐ STARLX v48 FULL 🔥\n😂 Gist mode dey • 🔍 Search dey\nTry: chale I dey bore');
 </script></body></html>
