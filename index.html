@@ -23,14 +23,14 @@ header h1{margin:0;font-size:24px}header p{margin:4px;color:#b9b9d6;font-size:13
 </style>
 </head>
 <body>
-<header><h1>🔮 Starlx AI</h1><p>Jarvis v28 Science Brain ⭐ Accra, Ghana</p></header>
+<header><h1>🔮 Starlx AI</h1><p>Jarvis v29 Voice + Dictionary ⭐ Accra, Ghana</p></header>
 <div id="chips">
+<button onclick="quick('voice on')">🔊 Voice on</button>
+<button onclick="quick('define courage')">📖 Define courage</button>
 <button onclick="quick('weather')">🌦️ Weather</button>
-<button onclick="quick('how are you')">😊 How are you</button>
 <button onclick="quick('quiz')">🧠 Quiz</button>
-<button onclick="quick('guess game')">🎯 Guess game</button>
 <button onclick="quick('differentiate 3x2+2x+5')">📐 Differentiate</button>
-<button onclick="quick('force 10 5')">⚛️ Force</button>
+<button onclick="quick('capital of japan')">🌍 Capital</button>
 <button onclick="quick('help')">🆘 Help</button>
 </div>
 <div id="chat"></div>
@@ -53,6 +53,9 @@ async function brain(raw){
  const nameMatch=t.match(/my name is (\w+)/);
  if(nameMatch){localStorage.setItem('starlxName',nameMatch[1]);return 'Nice to meet you, '+nameMatch[1]+' ⭐ I go remember your name.'}
  if(t.includes('my name')){const n=localStorage.getItem('starlxName');return n?'Your name be '+n+' boss ⭐':'You never tell me o. Talk: my name is...'}
+
+ if(/voice on|talk to me/.test(t)){window.voiceOn=true;return '🔊 Voice on boss! I go talk back now.'}
+ if(/voice off|stop talking|mute/.test(t)){window.voiceOn=false;speechSynthesis.cancel();return '🔇 Voice off boss.'}
 
  if(/thank|medaase/.test(t))return pick(['You welcome boss ⭐ Anytime.','No wahala boss, na my work ⭐']);
  if(/^(hi|hello|hey|yo|akwaaba)\b/.test(t))return pick(['Hello boss! Starlx dey here ⭐ Wetin we dey do today?','Akwaaba boss 🇬🇭⭐ How body?']);
@@ -85,7 +88,7 @@ async function brain(raw){
  if(/are you human|are you real/.test(t))return 'I be AI boss, but my loyalty real die ⭐';
  if(/school/.test(t))return 'School matter 📚 Which subject sweet pass boss?';
  if(/football|soccer/.test(t))return 'Football ⚽ Which team you dey support boss?';
- if(/what can you do|help/.test(t))return 'I fit gist, weather, time, joke, quiz, games, calculator, Physics, Maths, Chemistry, Biology, Engineering ⭐ Try: force 10 5';
+ if(/what can you do|help/.test(t))return 'I fit gist, voice, dictionary, weather, quiz, games, calculator, Physics, Maths, Chemistry, Biology, English, History, Geography ⭐ Try: define courage';
 
  if(t.includes('time'))return 'Time be '+new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})+' for Accra 🕐';
  if(t.includes('date')||t==='today')return 'Today be '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' 📅';
@@ -169,7 +172,7 @@ async function brain(raw){
  if(/periodic|element/.test(t))return '🧪 H, He, Li, Be, B, C, N, O boss.';
  if(/moles|mole/.test(t)&&nums.length>=2)return '🧪 Moles = '+(nums[0]/nums[1]).toFixed(3)+' mol boss';
  if(/atom/.test(t))return '⚛️ Proton (+), neutron (0), electron (-) boss.';
- if(/cell/.test(t))return '🔬 Cell na smallest unit of life. Mitochondria na powerhouse ⚡';
+ if(/\bcell\b/.test(t))return '🔬 Cell na smallest unit of life. Mitochondria na powerhouse ⚡';
  if(/dna/.test(t))return '🧬 DNA na instruction book for body boss.';
  if(/heart/.test(t))return '❤️ Heart get 4 chambers boss.';
  if(/respiration/.test(t))return '🫁 Glucose + oxygen → energy + CO₂ + water boss.';
@@ -180,6 +183,41 @@ async function brain(raw){
  if(/power|watt/.test(t)&&nums.length>=2)return '⚡ P = VI = '+(nums[0]*nums[1])+' W boss';
  if(/torque/.test(t)&&nums.length>=2)return '🔩 Torque = '+(nums[0]*nums[1])+' Nm boss';
  if(/ohm/.test(t))return '🔌 Ohm law: V = IR boss.';
+
+ // Dictionary
+ let dw=t.match(/(?:define|meaning of|what does)\s+([a-z]+)/);
+ if(dw){
+   try{
+     const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+dw[1]);
+     if(!r.ok)return 'Ei boss, I no find "'+dw[1]+'" 😅 Check spelling.';
+     const j=await r.json(),m=j[0].meanings[0];
+     return '📖 '+dw[1].toUpperCase()+' ('+m.partOfSpeech+')\n'+m.definitions[0].definition+(m.definitions[0].example?'\nExample: '+m.definitions[0].example:'');
+   }catch(e){return 'Dictionary network no load boss.'}
+ }
+ if(/synonym of ([a-z]+)/.test(t)){
+   const w=t.match(/synonym of ([a-z]+)/)[1];
+   try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+w);const j=await r.json();
+   const s=j[0].meanings.flatMap(m=>m.synonyms||[]).slice(0,6);
+   return s.length?'📖 Synonyms of '+w+': '+s.join(', '):'No synonym found boss 😅';}
+   catch(e){return 'Network wahala boss.'}
+ }
+
+ // English, History, Geography
+ if(/\bnoun\b/.test(t))return '📚 Noun na name of person, place, or thing boss.';
+ if(/\bverb\b/.test(t))return '📚 Verb na action word: run, chop, code boss.';
+ if(/adjective/.test(t))return '📚 Adjective dey describe noun: big star boss.';
+ if(/pronoun/.test(t))return '📚 Pronoun: I, you, he, she, we, they boss.';
+ if(/past tense of (\w+)/.test(t)){const w=t.match(/past tense of (\w+)/)[1];
+   const irr={go:'went',eat:'ate',see:'saw',run:'ran',come:'came',take:'took',write:'wrote',speak:'spoke'};
+   return '📚 Past tense of '+w+' na '+(irr[w]||w+'ed')+' boss.'}
+ if(/ghana independence|nkrumah/.test(t))return '🇬🇭 Ghana independence: 6 March 1957. Dr Kwame Nkrumah boss.';
+ if(/capital of (\w+)/.test(t)){const c=t.match(/capital of (\w+)/)[1];
+   const caps={ghana:'Accra 🇬🇭',nigeria:'Abuja',kenya:'Nairobi',egypt:'Cairo',france:'Paris',england:'London',usa:'Washington DC',china:'Beijing',japan:'Tokyo',india:'New Delhi',canada:'Ottawa',brazil:'Brasília'};
+   return caps[c]?'🌍 Capital of '+c+' na '+caps[c]+' boss':'Ei boss, that country no dey my list yet 😅';}
+ if(/largest/.test(t))return '🌍 Largest country: Russia. Continent: Asia. Ocean: Pacific. Planet: Jupiter boss.';
+ if(/volta/.test(t))return '🇬🇭 Volta River, Akosombo Dam dey there boss.';
+ if(/continent/.test(t))return '🌍 Africa, Asia, Europe, North America, South America, Australia, Antarctica boss.';
+ if(/world war/.test(t))return '📜 WWII: 1939-1945 boss 🇬🇭';
 
  let cv=t.match(/(\d+(?:\.\d+)?)\s*km to miles/);
  if(cv)return '📏 '+cv[1]+' km = '+(cv[1]*0.621).toFixed(2)+' miles boss';
@@ -205,6 +243,7 @@ async function send(){
  add(t,true);inp.value='';
  const wait=add('Starlx dey think... ⭐',false);
  wait.textContent=await brain(t);chat.scrollTop=chat.scrollHeight;
+ if(window.voiceOn)speak(wait.textContent.replace(/[⭐🔮🇬🇭📖🔊]/g,''));
 }
 function quick(t){inp.value=t;send()}
 inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
@@ -216,7 +255,7 @@ function listen(){
  r.onerror=()=>add('I no hear am well boss 🎤',false);
  r.start();
 }
-add('⭐ Akwaaba boss! Starlx v28 don land. Try: Solve 2×3×4+7-6',false);
+add('⭐ Akwaaba boss! Starlx v29 Voice + Dictionary don land. Try: voice on, then define courage',false);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
