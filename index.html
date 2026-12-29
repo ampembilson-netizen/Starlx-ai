@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Starlx ⭐ v56</title>
+<title>Starlx ⭐ v57</title>
 <meta name="theme-color" content="#0f172a">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
@@ -16,7 +16,7 @@ header small{display:block;font-size:11px;color:#cbd5e1}
 input{flex:1;padding:12px;border:0;border-radius:20px;font-size:16px;min-width:0}
 button{border:0;border-radius:20px;padding:0 13px;background:#f59e0b;font-weight:bold}
 </style></head><body>
-<header>⭐ Starlx v56 <small>Everything • Action • University • No API</small></header>
+<header>⭐ Starlx v57 <small>🔍 Gather+Summarize • 🎓 University • ⚡ Action</small></header>
 <div id="chat"></div>
 <div class="bar">
 <button onclick="document.getElementById('pic').click()">📸</button>
@@ -26,279 +26,217 @@ button{border:0;border-radius:20px;padding:0 13px;background:#f59e0b;font-weight
 <button onclick="send()">Send</button>
 </div>
 <script>
-const chat=document.getElementById('chat');
-const inp=document.getElementById('inp');
-let learned={};
-try{learned=JSON.parse(localStorage.getItem('starlx')||'{}')}catch(e){learned={}}
-let voiceFeatures=null,waec=null,pendingSearch=null,torchStream=null;
+const chat=document.getElementById('chat'),inp=document.getElementById('inp');
+let learned={};try{learned=JSON.parse(localStorage.getItem('starlx')||'{}')}catch(e){}
+let voiceFeatures=null,waec=null,pendingSearch=null;
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function addMsg(w,t){
-  let d=document.createElement('div');
-  d.className='msg '+w;
-  d.innerHTML=esc(t).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>');
-  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;
-}
+function addMsg(w,t){let d=document.createElement('div');d.className='msg '+w;
+ d.innerHTML=esc(t).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>');
+ chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 function send(){let t=inp.value.trim();if(!t)return;inp.value='';addMsg('user',t);handle(t)}
 function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang='en-GH';speechSynthesis.speak(u)}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function askPermission(q){pendingSearch=q;addMsg('bot','📰 Boss I no get "'+q+'" offline / na current matter.\nMake I search online? Type YES or NO')}
+function askPermission(q){pendingSearch=q;addMsg('bot','📰 I no get "'+q+'" offline/current.\nMake I gather online + summarize only wetin you need? YES or NO')}
 
 const KNOW={
-matter:'⚛️ Matter na anything wey get mass and occupy space. States: solid, liquid, gas, plasma',
-solid:'🧊 Solid: fixed shape + volume, particles close together',
-liquid:'💧 Liquid: fixed volume, take shape of container',
-gas:'💨 Gas: no fixed shape/volume, particles spread far',
-plasma:'🔥 Plasma: ionized gas, for sun and lightning inside',
-force:'💪 PHYSICS Force F=m×a, unit Newton',gravity:'🌍 Gravity pull to earth g=10m/s²',
-velocity:'🏃 Velocity displacement/time m/s',acceleration:'🏃 a=(v-u)/t m/s²',
-energy:'⚡ Energy Joule KE=½mv² PE=mgh',power:'⚡ Power Watt P=IV',pressure:'💨 P=F/A Pascal',
-wave:'🌊 Wave v=fλ',light:'💡 Light 3×10⁸ m/s reflection refraction',electricity:'⚡ V=IR',
-magnet:'🧲 North south, like repel',heat:'🔥 Conduction convection radiation',
-motion:'🚗 v=u+at, s=ut+½at²',momentum:'💥 p=mv',
-photosynthesis:'🌿 6CO₂+6H₂O+sunlight→C₆H₁₂O₆+6O₂',cell:'🔬 Mitochondria powerhouse, nucleus control',
-dna:'🧬 Double helix A-T C-G',respiration:'🫁 Glucose+O₂→CO₂+water+energy',
-heart:'❤️ 4 chambers pump blood',blood:'🩸 RBC oxygen, WBC fight disease, platelets clot',
-enzyme:'🧪 Biological catalyst',osmosis:'💧 Water dilute→concentrated',mitosis:'🔬 2 identical cells',
-meiosis:'🔬 Gametes, half chromosomes',atom:'⚛️ Proton neutron electron',acid:'🧪 pH<7',
-alkali:'🧪 pH>7',periodic:'🧪 Elements by atomic number',bond:'🔗 Ionic transfer, covalent share',
-mole:'🧪 6.02×10²³, moles=mass/molar mass',oxidation:'🔥 OIL RIG loss electron',
-circuit:'🔌 Series parallel V=IR',engine:'🚗 Intake compression power exhaust',
-bridge:'🌉 Beam arch suspension truss',concrete:'🏗️ Cement sand stone water + steel',
-gear:'⚙️ Change speed/torque',robot:'🤖 Sensor controller motor',solar:'☀️ Photovoltaic sunlight→electricity',
-transistor:'🔌 Switch/amplify',noun:'📝 Name person place thing',verb:'📝 Action word',
+matter:'⚛️ Matter anything wey get mass + occupy space. Solid liquid gas plasma',
+solid:'🧊 Fixed shape+volume',liquid:'💧 Fixed volume, container shape',gas:'💨 No fixed shape/volume',
+force:'💪 F=m×a Newton',gravity:'🌍 g=10m/s²',velocity:'🏃 displacement/time',acceleration:'🏃 a=(v-u)/t',
+energy:'⚡ KE=½mv² PE=mgh',power:'⚡ Watt P=IV',pressure:'💨 P=F/A',wave:'🌊 v=fλ',
+light:'💡 3×10⁸m/s',electricity:'⚡ V=IR',magnet:'🧲 North south like repel',heat:'🔥 Conduction convection radiation',
+motion:'🚗 v=u+at s=ut+½at²',momentum:'💥 p=mv',photosynthesis:'🌿 6CO₂+6H₂O+sun→C₆H₁₂O₆+6O₂',
+cell:'🔬 Mitochondria powerhouse nucleus control',dna:'🧬 Double helix A-T C-G',
+respiration:'🫁 Glucose+O₂→CO₂+water+energy',heart:'❤️ 4 chambers',blood:'🩸 RBC oxygen WBC disease',
+enzyme:'🧪 Catalyst',osmosis:'💧 Dilute→concentrated',mitosis:'🔬 2 identical cells',meiosis:'🔬 Gametes half',
+atom:'⚛️ Proton neutron electron',acid:'🧪 pH<7',alkali:'🧪 pH>7',periodic:'🧪 Atomic number',
+bond:'🔗 Ionic transfer covalent share',mole:'🧪 6.02×10²³',oxidation:'🔥 OIL RIG',
+circuit:'🔌 Series parallel V=IR',engine:'🚗 Intake compression power exhaust',bridge:'🌉 Beam arch suspension',
+concrete:'🏗️ Cement sand stone water steel',gear:'⚙️ Speed torque',robot:'🤖 Sensor controller motor',
+solar:'☀️ Photovoltaic',transistor:'🔌 Switch amplify',noun:'📝 Name person place thing',verb:'📝 Action',
 adjective:'📝 Describe noun',tense:'📝 Present past future',essay:'✍️ Intro body conclusion',
-synonym:'📝 Same meaning rapid=fast',antonym:'📝 Opposite hot≠cold',metaphor:'📝 Life is a journey',
-algebra:'🧮 2x+6=14, x=4',fraction:'🧮 Part of whole ½',percentage:'🧮 Per 100',
-triangle:'🔺 Angles 180°, area ½bh, Pythagoras',circle:'⭕ Area πr², circumference 2πr',
-probability:'🎲 Favourable/total',indices:'🧮 a²×a³=a⁵',quadratic:'🧮 x=[-b±√(b²-4ac)]/2a',
-trigonometry:'📐 SOHCAHTOA',democracy:'🗳️ Government by people, vote',constitution:'📜 Ghana 1992 supreme law',
-parliament:'🏛️ Make laws, 275 MPs',president:'👑 Head of state, 4 year term',judiciary:'⚖️ Courts interpret law',
-election:'🗳️ Vote, Electoral Commission',climate:'🌦️ Long weather pattern',river:'🏞️ Volta, erosion deposition',
-mountain:'⛰️ Afadjato highest Ghana',population:'👥 Density, census',latitude:'🌍 Equator 0°',
-earthquake:'🌍 Tectonic plates, Richter',map:'🗺️ Scale key north arrow',soil:'🌱 Sandy clay loamy',
-ghana:'🇬🇭 Accra, independence 6 March 1957, Nkrumah',computer:'💻 Input process output, CPU brain',
-internet:'🌐 Worldwide network',inflation:'💸 Prices rise, money value fall',food:'🍲 Energy growth health',
-water:'💧 H₂O, boil 100°C freeze 0°C',twi:'🇬🇭 Maakye good morning, Medaase thank you',
-calculus:'🎓 Differentiate slope, integrate area',matrix:'🎓 Try determinant [[2,3],[1,4]]',
-vector:'🎓 Magnitude+direction, dot (1,2,3).(4,5,6)',thermodynamics:'🎓 ΔU=Q-W, PV=nRT',
-entropy:'🎓 Disorder increase',quantum:'🎓 E=hf, Heisenberg',relativity:'🎓 E=mc²',
-organic:'🎓 Alkane CnH2n+2, alcohol -OH',equilibrium:'🎓 Le Chatelier',algorithm:'🎓 Steps, Big O',
-python:'💻 print("hello")',database:'💻 SQL SELECT * FROM students',statistics:'🎓 Mean median SD',
-mechanics:'🎓 Torque rFsinθ',fluid:'🎓 Bernoulli constant'
+synonym:'📝 rapid=fast',antonym:'📝 hot≠cold',algebra:'🧮 2x+6=14 x=4',fraction:'🧮 Part whole',
+percentage:'🧮 Per100',triangle:'🔺 180° ½bh Pythagoras',circle:'⭕ πr² 2πr',probability:'🎲 Favourable/total',
+indices:'🧮 a²×a³=a⁵',quadratic:'🧮 x=[-b±√(b²-4ac)]/2a',trigonometry:'📐 SOHCAHTOA',
+democracy:'🗳️ By people vote',constitution:'📜 Ghana 1992',parliament:'🏛️ 275 MPs',president:'👑 Head state 4yr',
+judiciary:'⚖️ Courts interpret law',election:'🗳️ Electoral Commission',climate:'🌦️ Long weather',
+river:'🏞️ Volta erosion',mountain:'⛰️ Afadjato',population:'👥 Density census',latitude:'🌍 Equator0°',
+earthquake:'🌍 Tectonic Richter',map:'🗺️ Scale key north',soil:'🌱 Sandy clay loamy',
+ghana:'🇬🇭 Accra 6Mar1957 Nkrumah',computer:'💻 Input process output CPU',internet:'🌐 Worldwide network',
+inflation:'💸 Prices rise money fall',food:'🍲 Energy growth',water:'💧 H₂O boil100°C',
+calculus:'🎓 Differentiate slope integrate area',matrix:'🎓 determinant [[2,3],[1,4]]',
+vector:'🎓 Dot (1,2,3).(4,5,6)',thermodynamics:'🎓 ΔU=Q-W PV=nRT',entropy:'🎓 Disorder increase',
+quantum:'🎓 E=hf Heisenberg',relativity:'🎓 E=mc²',organic:'🎓 Alkane CnH2n+2 -OH',
+equilibrium:'🎓 Le Chatelier',algorithm:'🎓 Big O',python:'💻 print("hello")',database:'💻 SQL SELECT',
+statistics:'🎓 Mean median SD',mechanics:'🎓 Torque rFsinθ',fluid:'🎓 Bernoulli'
 };
-const SUBJECTS={
-physics:'⚛️ PHYSICS: matter force gravity energy wave electricity quantum',
-biology:'🌿 BIOLOGY: photosynthesis cell dna mitosis enzyme',
-chemistry:'🧪 CHEMISTRY: matter atom acid mole organic',
-engineering:'⚙️ ENGINEERING: circuit bridge robot fluid',
-english:'📝 ENGLISH: noun verb essay metaphor',
-mathematics:'🧮 MATHS: algebra quadratic calculus matrix',maths:'🧮 MATHS: algebra quadratic calculus',
-government:'🏛️ GOVT: democracy constitution election',geography:'🌍 GEOG: climate river map',
-university:'🎓 calculus matrix quantum organic statistics'
-};
-const GIST=[
-[/how far|how are you/,['Chale I dey fine 😎 You nko?']],
-[/hello|hi|hey/,['Yo boss ⭐ Wetin dey sup?']],
-[/bore|bored/,['Bore be yawa 😭 Gist or subject?']],
-[/joke/,['Why kenkey no fight? E wrap ein matter 😂']],
-[/tired/,['Rest small boss 😴']],[/sad|cry/,['I dey here ❤️ Wetin happen?']],
-[/happy|bravo/,['Eiiiii 🔥']],[/thank/,['Anytime boss 🙏']],
-[/bye/,['Bye boss 👋']],[/who are you/,['Starlx ⭐ v56 Everything']]
-];
+const SUBJECTS={physics:'⚛️ matter force gravity energy quantum',biology:'🌿 photosynthesis cell dna mitosis',
+chemistry:'🧪 matter atom acid mole organic',engineering:'⚙️ circuit bridge robot fluid',
+english:'📝 noun verb essay',mathematics:'🧮 algebra quadratic calculus matrix',maths:'🧮 algebra calculus',
+government:'🏛️ democracy constitution election',geography:'🌍 climate river map',university:'🎓 calculus matrix quantum'};
+const GIST=[[/how far|how are you/,['Chale I dey fine 😎 You?']],[/hello|hi|hey/,['Yo boss ⭐']],
+[/bore/,['Bore yawa 😭']],[/joke/,['Why kenkey no fight? E wrap matter 😂']],[/tired/,['Rest small 😴']],
+[/sad/,['I dey here ❤️']],[/happy|bravo/,['Eii 🔥']],[/thank/,['Anytime 🙏']],[/bye/,['Bye 👋']],
+[/who are you/,['Starlx ⭐ v57']]];
 
-function uniCalc(t){
-  let l=t.toLowerCase().trim(),m;
-  m=l.match(/differentiate\s+(.+)|derivative of\s+(.+)/);
-  if(m){
-    let expr=(m[1]||m[2]).replace(/\s/g,''),out=[];
-    let terms=expr.match(/[+-]?[^+-]+/g)||[];
-    for(let term of terms){
-      let mm=term.match(/^([+-]?[\d.]*)(x(?:\^([\d.]+))?)?$/);
-      if(!mm||!mm[2])continue;
-      let coef=mm[1]===''?1:mm[1]==='+'?1:mm[1]==='-'?-1:+mm[1];
-      let pow=mm[3]?+mm[3]:1,nc=coef*pow,np=pow-1;
-      out.push((nc>=0&&out.length?'+':'')+nc+(np===0?'':np===1?'x':'x^'+np));
-    }
-    return '🎓 d/dx('+expr+') = '+(out.join('')||0);
-  }
-  m=l.match(/integrate\s+(.+)|integral of\s+(.+)/);
-  if(m){
-    let expr=(m[1]||m[2]).replace(/\s/g,''),out=[];
-    let terms=expr.match(/[+-]?[^+-]+/g)||[];
-    for(let term of terms){
-      let mm=term.match(/^([+-]?[\d.]*)(x(?:\^([\d.]+))?)?$/);
-      if(!mm)continue;
-      if(!mm[2]){out.push((+mm[1]>=0&&out.length?'+':'')+mm[1]+'x');continue}
-      let coef=mm[1]===''?1:mm[1]==='+'?1:mm[1]==='-'?-1:+mm[1];
-      let pow=mm[3]?+mm[3]:1,np=pow+1,nc=coef/np;
-      out.push((nc>=0&&out.length?'+':'')+(Math.round(nc*1000)/1000)+'x^'+np);
-    }
-    return '🎓 ∫('+expr+')dx = '+out.join('')+' + C';
-  }
-  m=l.match(/determinant\s*\[\[(-?[\d.]+),(-?[\d.]+)\],\[(-?[\d.]+),(-?[\d.]+)\]\]/);
-  if(m){let a=+m[1],b=+m[2],c=+m[3],d=+m[4];return '🎓 Determinant = '+(a*d-b*c)}
-  m=l.match(/inverse\s*\[\[(-?[\d.]+),(-?[\d.]+)\],\[(-?[\d.]+),(-?[\d.]+)\]\]/);
-  if(m){let a=+m[1],b=+m[2],c=+m[3],d=+m[4],det=a*d-b*c;
-    if(!det)return '🎓 No inverse';
-    return '🎓 Inverse = [['+(d/det)+','+(-b/det)+'],['+(-c/det)+','+(a/det)+']]'}
-  m=l.match(/limit\s*x\s*->\s*(-?[\d.]+)\s*(?:of\s*)?(.+)/);
-  if(m){
-    try{
-      let expr=m[2].replace(/\^/g,'**').replace(/(\d)x/g,'$1*x');
-      return '🎓 Limit = '+Function('x','return ('+expr+')')(+m[1]);
-    }catch(e){}
-  }
-  return null;
+function uniCalc(t){let l=t.toLowerCase().trim(),m;
+ m=l.match(/differentiate\s+(.+)|derivative of\s+(.+)/);
+ if(m){let expr=(m[1]||m[2]).replace(/\s/g,''),out=[];
+  for(let term of expr.match(/[+-]?[^+-]+/g)||[]){let mm=term.match(/^([+-]?[\d.]*)(x(?:\^([\d.]+))?)?$/);
+   if(!mm||!mm[2])continue;let coef=mm[1]===''?1:mm[1]==='+'?1:mm[1]==='-'?-1:+mm[1],pow=mm[3]?+mm[3]:1,nc=coef*pow,np=pow-1;
+   out.push((nc>=0&&out.length?'+':'')+nc+(np===0?'':np===1?'x':'x^'+np));}
+  return '🎓 d/dx('+expr+') = '+(out.join('')||0);}
+ m=l.match(/integrate\s+(.+)|integral of\s+(.+)/);
+ if(m){let expr=(m[1]||m[2]).replace(/\s/g,''),out=[];
+  for(let term of expr.match(/[+-]?[^+-]+/g)||[]){let mm=term.match(/^([+-]?[\d.]*)(x(?:\^([\d.]+))?)?$/);
+   if(!mm)continue;if(!mm[2]){out.push((+mm[1]>=0&&out.length?'+':'')+mm[1]+'x');continue}
+   let coef=mm[1]===''?1:mm[1]==='+'?1:mm[1]==='-'?-1:+mm[1],pow=mm[3]?+mm[3]:1,np=pow+1,nc=coef/np;
+   out.push((nc>=0&&out.length?'+':'')+(Math.round(nc*1000)/1000)+'x^'+np);}
+  return '🎓 ∫('+expr+')dx = '+out.join('')+' + C';}
+ m=l.match(/determinant\s*\[\[(-?[\d.]+),(-?[\d.]+)\],\[(-?[\d.]+),(-?[\d.]+)\]\]/);
+ if(m)return '🎓 Determinant = '+(+m[1]*+m[4]-+m[2]*+m[3]);
+ m=l.match(/inverse\s*\[\[(-?[\d.]+),(-?[\d.]+)\],\[(-?[\d.]+),(-?[\d.]+)\]\]/);
+ if(m){let a=+m[1],b=+m[2],c=+m[3],d=+m[4],det=a*d-b*c;
+  return det?'🎓 Inverse=[['+(d/det)+','+(-b/det)+'],['+(-c/det)+','+(a/det)+']]':'🎓 No inverse';}
+ m=l.match(/limit\s*x\s*->\s*(-?[\d.]+)\s*(?:of\s*)?(.+)/);
+ if(m){try{return '🎓 Limit = '+Function('x','return ('+m[2].replace(/\^/g,'**').replace(/(\d)x/g,'$1*x')+')')(+m[1])}catch(e){}}
+ return null;}
+function calc(t){let l=t.toLowerCase().replace(/calculate|what is|solve|find/g,'').trim(),m;
+ m=l.match(/^(-?[\d.]*)x\^2\s*([+-])\s*([\d.]*)x\s*([+-])\s*([\d.]+)\s*=\s*0$/);
+ if(m){let a=m[1]===''?1:m[1]==='-'?-1:+m[1],b=(m[2]==='-'?-1:1)*(m[3]===''?1:+m[3]),c=(m[4]==='-'?-1:1)*+m[5],d=b*b-4*a*c;
+  return d<0?'🧮 No real root':'🧮 x='+((-b+Math.sqrt(d))/(2*a))+' or '+((-b-Math.sqrt(d))/(2*a));}
+ m=l.match(/^(sin|cos|tan)\s*\(?([\d.]+)\)?/);if(m)return '🧮 '+Math[m[1]](+m[2]*Math.PI/180).toFixed(4);
+ m=l.match(/sqrt\s*\(?([\d.]+)\)?/);if(m)return '🧮 √'+m[1]+'='+Math.sqrt(+m[1]);
+ m=l.match(/^([\d]+)!/);if(m){let f=1;for(let i=2;i<=+m[1];i++)f*=i;return '🧮 '+f}
+ m=l.match(/^([\d.]+)%\s*of\s*([\d.]+)$/);if(m)return '🧮 '+(+m[1]/100*+m[2]);
+ m=l.match(/(-?[\d.]+)x\s*([+-])\s*([\d.]+)\s*=\s*(-?[\d.]+)/);
+ if(m)return '🧮 x='+((+m[4]-(m[2]==='+'?+m[3]:-+m[3]))/+m[1]);
+ let expr=l.replace(/=/g,'').replace(/x/g,'*').replace(/×/g,'*').replace(/÷/g,'/').replace(/\^/g,'**');
+ if(/^[\d\s+\-*/.()**]+$/.test(expr)&&/[+\-*/]/.test(expr)){
+  try{let a=Function('return ('+expr+')')();if(isFinite(a))return '🧮 Answer='+(Math.round(a*1e6)/1e6)}catch(e){}}
+ return null;}
+
+// 🔍 GATHER + SUMMARIZE
+function summarize(text,query){
+ let words=query.toLowerCase().replace(/what is|who is|latest|search|define|\?/g,'')
+  .split(/\s+/).filter(w=>w.length>2);
+ let sentences=text.replace(/\s+/g,' ').match(/[^.!?]+[.!?]+/g)||[text];
+ let scored=sentences.map(s=>{
+  let score=0,low=s.toLowerCase();
+  words.forEach(w=>{if(low.includes(w))score+=2});
+  if(s.length>40&&s.length<220)score+=1;
+  return {s:s.trim(),score};
+ }).filter(x=>x.s.length>25).sort((a,b)=>b.score-a.score);
+ let top=[];
+ for(let x of scored){
+  if(top.length>=5)break;
+  if(!top.some(y=>y.slice(0,40)===x.s.slice(0,40)))top.push(x.s);
+ }
+ return top;
 }
-function calc(t){
-  let l=t.toLowerCase().replace(/calculate|what is|solve|find/g,'').trim(),m;
-  m=l.match(/^(-?[\d.]*)x\^2\s*([+-])\s*([\d.]*)x\s*([+-])\s*([\d.]+)\s*=\s*0$/);
-  if(m){
-    let a=m[1]===''?1:m[1]==='-'?-1:+m[1];
-    let b=(m[2]==='-'?-1:1)*(m[3]===''?1:+m[3]);
-    let c=(m[4]==='-'?-1:1)*+m[5],d=b*b-4*a*c;
-    if(d<0)return '🧮 No real root';
-    return '🧮 x='+((-b+Math.sqrt(d))/(2*a))+' or x='+((-b-Math.sqrt(d))/(2*a));
+async function gatherAndSummarize(q){
+ let wait=addMsg('bot','🔍 Dey gather + summarize only wetin you need: '+q);
+ let texts=[],sources=[];
+ try{
+  let r=await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+
+   encodeURIComponent(q)+'&srlimit=3&format=json&origin=*');
+  let j=await r.json();
+  for(let item of j.query.search){
+   let r2=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(item.title));
+   let s=await r2.json();
+   if(s.extract){texts.push(s.extract);sources.push(item.title+' - '+s.content_urls.desktop.page)}
   }
-  m=l.match(/^(sin|cos|tan)\s*\(?([\d.]+)\)?/);
-  if(m)return '🧮 '+m[1]+'('+m[2]+'°) = '+Math[m[1]](+m[2]*Math.PI/180).toFixed(4);
-  m=l.match(/sqrt\s*\(?([\d.]+)\)?/);if(m)return '🧮 √'+m[1]+' = '+Math.sqrt(+m[1]);
-  m=l.match(/^([\d]+)!/);if(m){let f=1;for(let i=2;i<=+m[1];i++)f*=i;return '🧮 '+m[1]+'! = '+f}
-  m=l.match(/^([\d.]+)%\s*of\s*([\d.]+)$/);if(m)return '🧮 '+ (+m[1]/100*+m[2]);
-  m=l.match(/(-?[\d.]+)x\s*([+-])\s*([\d.]+)\s*=\s*(-?[\d.]+)/);
-  if(m)return '🧮 x = '+((+m[4]-(m[2]==='+'?+m[3]:-+m[3]))/+m[1]);
-  let expr=l.replace(/=/g,'').replace(/x/g,'*').replace(/×/g,'*').replace(/÷/g,'/').replace(/\^/g,'**');
-  if(/^[\d\s+\-*/.()**]+$/.test(expr)&&/[+\-*/]/.test(expr)){
-    try{let a=Function('return ('+expr+')')();if(isFinite(a))return '🧮 Answer = '+(Math.round(a*1e6)/1e6)}catch(e){}
-  }
-  return null;
+ }catch(e){}
+ try{
+  let r=await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1');
+  let j=await r.json();
+  if(j.AbstractText){texts.push(j.AbstractText);if(j.AbstractURL)sources.push(j.AbstractURL)}
+  (j.RelatedTopics||[]).slice(0,3).forEach(x=>{if(x.Text)texts.push(x.Text)});
+ }catch(e){}
+ if(!texts.length){wait.textContent='🔍 I no fit gather am boss, try different words.';return}
+ let points=summarize(texts.join(' '),q);
+ wait.textContent='🔍⭐ Summary: '+q+'\n\n'+points.map(p=>'• '+p).join('\n')+
+  (sources.length?'\n\n📚 Source:\n'+sources.slice(0,3).join('\n'):'');
+ chat.scrollTop=chat.scrollHeight;
 }
+
 async function action(t,l){
-  function open(url,msg){window.open(url,'_blank');addMsg('bot',msg);return true}
-  if(l.startsWith('open youtube'))return open('https://youtube.com/results?search_query='+encodeURIComponent(t.slice(12)),'▶️ YouTube');
-  if(l.startsWith('open tiktok'))return open('https://tiktok.com/search?q='+encodeURIComponent(t.slice(11)),'🎵 TikTok');
-  if(l.startsWith('open facebook'))return open('https://facebook.com','📘 Facebook');
-  if(l.startsWith('open instagram'))return open('https://instagram.com','📸 Instagram');
-  if(l.startsWith('open spotify'))return open('https://open.spotify.com/search/'+encodeURIComponent(t.slice(12)),'🎧 Spotify');
-  if(l.startsWith('open whatsapp'))return open('https://wa.me/','💬 WhatsApp');
-  if(l.startsWith('map '))return open('https://maps.google.com/?q='+encodeURIComponent(t.slice(4)),'📍 Maps');
-  if(l.startsWith('call ')){location.href='tel:'+t.slice(5).replace(/\s/g,'');addMsg('bot','📞 Calling');return true}
-  if(l.startsWith('whatsapp ')){
-    let p=t.slice(9).trim().split(' '),num=p.shift().replace(/\D/g,''),msg=p.join(' ');
-    if(num.startsWith('0'))num='233'+num.slice(1);
-    return open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'💬 WhatsApp ready');
-  }
-  if(l.startsWith('email ')){let p=t.slice(6).trim().split(' ');location.href='mailto:'+p.shift()+'?body='+encodeURIComponent(p.join(' '));addMsg('bot','📧 Email');return true}
-  if(l==='vibrate'){if(navigator.vibrate)navigator.vibrate([200,100,200]);addMsg('bot','📳 Vibrate');return true}
-  if(l.startsWith('copy ')){try{await navigator.clipboard.writeText(t.slice(5));addMsg('bot','📋 Copied')}catch(e){addMsg('bot','📋 Blocked')}return true}
-  if(l.startsWith('share')){if(navigator.share)navigator.share({title:'Starlx',text:'Starlx ⭐',url:location.href});else addMsg('bot','🔗 '+location.href);return true}
-  if(l.startsWith('timer ')){let s=parseInt(l.replace(/\D/g,''))||10;addMsg('bot','⏰ '+s+'s');
-    setTimeout(function(){addMsg('bot','⏰ TIME UP!');speak('Time up boss')},s*1000);return true}
-  if(l==='battery'){try{let b=await navigator.getBattery();addMsg('bot','🔋 '+Math.round(b.level*100)+'%')}catch(e){addMsg('bot','🔋 Blocked')}return true}
-  if(l==='clear'){chat.innerHTML='';addMsg('bot','🧹 Cleared');return true}
-  if(l.startsWith('say ')){speak(t.slice(4));addMsg('bot','🔊 Talking');return true}
-  if(l==='stop talking'){speechSynthesis.cancel();addMsg('bot','🔇 Stopped');return true}
-  return false;
+ function open(url,msg){window.open(url,'_blank');addMsg('bot',msg);return true}
+ if(l.startsWith('open youtube'))return open('https://youtube.com/results?search_query='+encodeURIComponent(t.slice(12)),'▶️ YouTube');
+ if(l.startsWith('open tiktok'))return open('https://tiktok.com/search?q='+encodeURIComponent(t.slice(11)),'🎵 TikTok');
+ if(l.startsWith('open facebook'))return open('https://facebook.com','📘 Facebook');
+ if(l.startsWith('open instagram'))return open('https://instagram.com','📸 Instagram');
+ if(l.startsWith('open spotify'))return open('https://open.spotify.com/search/'+encodeURIComponent(t.slice(12)),'🎧 Spotify');
+ if(l.startsWith('map '))return open('https://maps.google.com/?q='+encodeURIComponent(t.slice(4)),'📍 Maps');
+ if(l.startsWith('call ')){location.href='tel:'+t.slice(5).replace(/\s/g,'');addMsg('bot','📞 Calling');return true}
+ if(l.startsWith('whatsapp ')){let p=t.slice(9).trim().split(' '),num=p.shift().replace(/\D/g,'');
+  if(num.startsWith('0'))num='233'+num.slice(1);
+  return open('https://wa.me/'+num+'?text='+encodeURIComponent(p.join(' ')),'💬 WhatsApp ready');}
+ if(l==='vibrate'){if(navigator.vibrate)navigator.vibrate([200,100,200]);addMsg('bot','📳');return true}
+ if(l.startsWith('timer ')){let s=parseInt(l.replace(/\D/g,''))||10;addMsg('bot','⏰ '+s+'s');
+  setTimeout(()=>{addMsg('bot','⏰ TIME UP!');speak('Time up boss')},s*1000);return true}
+ if(l==='battery'){try{let b=await navigator.getBattery();addMsg('bot','🔋 '+Math.round(b.level*100)+'%')}catch(e){addMsg('bot','🔋 Blocked')}return true}
+ if(l==='clear'){chat.innerHTML='';addMsg('bot','🧹 Cleared');return true}
+ if(l.startsWith('say ')){speak(t.slice(4));addMsg('bot','🔊');return true}
+ return false;
 }
-function brain(q){
-  let l=q.toLowerCase();
-  for(let s in SUBJECTS)if(l===s)return addMsg('bot',SUBJECTS[s]);
-  for(let k in KNOW)if(l.includes(k))return addMsg('bot',KNOW[k]);
-  askPermission(q);
-}
-async function solvePicture(input){
-  let file=input.files[0];if(!file)return;
-  let d=document.createElement('div');d.className='msg bot';
-  d.innerHTML='<img src="'+URL.createObjectURL(file)+'"><br>📸 Reading...';chat.appendChild(d);
-  try{
-    let result=await Tesseract.recognize(file,'eng');
-    let text=result.data.text.trim();
-    d.innerHTML+=esc('\n📸 '+text.slice(0,500));
-    if(text)handle(text);
-  }catch(e){addMsg('bot','📸 Picture wahala')}
-  input.value='';
-}
-function saveVoiceprint(){
-  if(!voiceFeatures)return addMsg('bot','🎤 Talk first, then save my voice');
-  localStorage.setItem('starlx_voiceprint',JSON.stringify(voiceFeatures));
-  addMsg('bot','🔐 Voice saved');
-}
-function checkVoiceprint(){
-  let s=null;try{s=JSON.parse(localStorage.getItem('starlx_voiceprint')||'null')}catch(e){}
-  if(!s||!voiceFeatures)return '';
-  let dot=0,a=0,b=0;
-  for(let i=0;i<16;i++){dot+=s[i]*voiceFeatures[i];a+=s[i]*s[i];b+=voiceFeatures[i]*voiceFeatures[i]}
-  let sim=dot/(Math.sqrt(a)*Math.sqrt(b)||1);
-  return sim>0.82?'✅ Na you boss '+Math.round(sim*100)+'%':'⚠️ Different voice '+Math.round(sim*100)+'%';
-}
-async function voice(){
-  let R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!R)return addMsg('bot','Use Chrome for voice boss');
-  addMsg('bot','🎤 Listening...');
-  try{
-    let stream=await navigator.mediaDevices.getUserMedia({audio:true});
-    let ctx=new AudioContext(),src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();
-    an.fftSize=256;src.connect(an);
-    let data=new Uint8Array(an.frequencyBinCount),feat=new Array(16).fill(0),fc=0;
-    let timer=setInterval(function(){
-      an.getByteFrequencyData(data);
-      for(let i=0;i<16;i++)feat[i]+=data[i*4]||0;
-      fc++;voiceFeatures=feat.map(function(x){return x/fc});
-    },100);
-    setTimeout(function(){clearInterval(timer);stream.getTracks().forEach(function(x){x.stop()});ctx.close()},8000);
-  }catch(e){}
-  let r=new R();r.lang='en-GH';
-  r.onresult=function(e){
-    let text=e.results[0][0].transcript;
-    addMsg('user','🎤 '+text);
-    let id=checkVoiceprint();if(id)addMsg('bot','🔐 '+id);
-    handle(text);
-  };
-  r.start();
-}
-const WAEC={
-physics:{q:'Unit of force? A)Joule B)Newton C)Watt D)Volt',a:'b',e:'Newton'},
+function brain(q){let l=q.toLowerCase();
+ for(let s in SUBJECTS)if(l===s)return addMsg('bot',SUBJECTS[s]);
+ for(let k in KNOW)if(l.includes(k))return addMsg('bot',KNOW[k]);
+ askPermission(q);}
+async function solvePicture(input){let file=input.files[0];if(!file)return;
+ let d=document.createElement('div');d.className='msg bot';
+ d.innerHTML='<img src="'+URL.createObjectURL(file)+'"><br>📸 Reading...';chat.appendChild(d);
+ try{let result=await Tesseract.recognize(file,'eng');let text=result.data.text.trim();
+  d.innerHTML+=esc('\n📸 '+text.slice(0,500));if(text)handle(text);
+ }catch(e){addMsg('bot','📸 Wahala')}input.value='';}
+function saveVoiceprint(){if(!voiceFeatures)return addMsg('bot','🎤 Talk first');
+ localStorage.setItem('starlx_voiceprint',JSON.stringify(voiceFeatures));addMsg('bot','🔐 Saved');}
+function checkVoiceprint(){let s=null;try{s=JSON.parse(localStorage.getItem('starlx_voiceprint')||'null')}catch(e){}
+ if(!s||!voiceFeatures)return '';let dot=0,a=0,b=0;
+ for(let i=0;i<16;i++){dot+=s[i]*voiceFeatures[i];a+=s[i]*s[i];b+=voiceFeatures[i]*voiceFeatures[i]}
+ let sim=dot/(Math.sqrt(a)*Math.sqrt(b)||1);
+ return sim>0.82?'✅ Na you '+Math.round(sim*100)+'%':'⚠️ Different '+Math.round(sim*100)+'%';}
+async function voice(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R)return addMsg('bot','Use Chrome');addMsg('bot','🎤 Listening...');
+ try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  let ctx=new AudioContext(),src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();
+  an.fftSize=256;src.connect(an);let data=new Uint8Array(an.frequencyBinCount),feat=new Array(16).fill(0),fc=0;
+  let timer=setInterval(()=>{an.getByteFrequencyData(data);
+   for(let i=0;i<16;i++)feat[i]+=data[i*4]||0;fc++;voiceFeatures=feat.map(x=>x/fc);},100);
+  setTimeout(()=>{clearInterval(timer);stream.getTracks().forEach(x=>x.stop());ctx.close()},8000);
+ }catch(e){}
+ let r=new R();r.lang='en-GH';
+ r.onresult=e=>{let text=e.results[0][0].transcript;addMsg('user','🎤 '+text);
+  let id=checkVoiceprint();if(id)addMsg('bot','🔐 '+id);handle(text);};
+ r.start();}
+const WAEC={physics:{q:'Unit force? A)Joule B)Newton C)Watt D)Volt',a:'b',e:'Newton'},
 biology:{q:'Powerhouse? A)Nucleus B)Ribosome C)Mitochondria D)Vacuole',a:'c',e:'Mitochondria'},
-mathematics:{q:'2x+6=14 A)3 B)4 C)5 D)10',a:'b',e:'x=4'}
-};
-async function handle(t){
-  let l=t.toLowerCase().trim();
-  if(pendingSearch&&/^(yes|yeah|ok|search)$/.test(l)){
-    let q=pendingSearch;pendingSearch=null;
-    window.open('https://google.com/search?q='+encodeURIComponent(q),'_blank');
-    return addMsg('bot','🔍 Google open: '+q);
-  }
-  if(pendingSearch&&/^(no|nope|cancel)$/.test(l)){pendingSearch=null;return addMsg('bot','👍 Offline we dey')}
-  if(waec&&/^[abcd]$/.test(l)){addMsg('bot',(l===waec.a?'✅ ':'❌ ')+waec.e);waec=null;return}
-  if(l.includes('save my voice'))return saveVoiceprint();
-  if(l==='help')return addMsg('bot','⭐ v56\n🧠 what is matter\n🎓 differentiate x^3+2x\n🧮 x^2-5x+6=0\n⚡ open youtube / whatsapp 024xxxx hello / vibrate / battery / timer 10\n📚 physics biology chemistry engineering english mathematics government geography\n📰 latest news → permission\n📸🎤 waec physics');
-  if(await action(t,l))return;
-  if(l.startsWith('learn ')&&t.includes('=')){
-    let p=t.slice(6).split('=');
-    learned[p[0].trim().toLowerCase()]=p[1].trim();
-    localStorage.setItem('starlx',JSON.stringify(learned));
-    return addMsg('bot','🧠 Learned boss');
-  }
-  for(let k in learned)if(l.includes(k))return addMsg('bot','⭐ '+learned[k]);
-  if(l.startsWith('waec')){
-    let s=Object.keys(WAEC).find(function(x){return l.includes(x)})||'mathematics';
-    waec=WAEC[s];return addMsg('bot','📚 WAEC '+s+'\n'+waec.q);
-  }
-  if(/latest|current|today|news|score|weather|dollar|breaking/.test(l))return askPermission(t);
-  if(l.startsWith('search '))return askPermission(t.slice(7));
-  if(l.includes('where am i')){
-    navigator.geolocation.getCurrentPosition(function(p){
-      addMsg('bot','📍 https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude);
-    },function(){addMsg('bot','❌ Location blocked')});
-    return;
-  }
-  if(l.includes('exact time'))return addMsg('bot','🕐 '+new Date().toLocaleString('en-GH'));
-  let u=uniCalc(t);if(u)return addMsg('bot',u);
-  let c=calc(t);if(c)return addMsg('bot',c);
-  for(let i=0;i<GIST.length;i++)if(GIST[i][0].test(l))return addMsg('bot',pick(GIST[i][1]));
-  brain(t);
-}
-addMsg('bot','Yo chale ⭐ Starlx v56 FIXED\nType: what is matter');
+mathematics:{q:'2x+6=14 A)3 B)4 C)5 D)10',a:'b',e:'x=4'}};
+async function handle(t){let l=t.toLowerCase().trim();
+ if(pendingSearch&&/^(yes|yeah|ok|search)$/.test(l)){
+  let q=pendingSearch;pendingSearch=null;return gatherAndSummarize(q);}
+ if(pendingSearch&&/^(no|nope|cancel)$/.test(l)){pendingSearch=null;return addMsg('bot','👍 Offline');}
+ if(waec&&/^[abcd]$/.test(l)){addMsg('bot',(l===waec.a?'✅ ':'❌ ')+waec.e);waec=null;return}
+ if(l.includes('save my voice'))return saveVoiceprint();
+ if(l==='help')return addMsg('bot','⭐ v57\n🔍 search quantum computer → yes → summary\n🧠 what is matter\n🎓 differentiate x^3+2x\n🧮 x^2-5x+6=0\n⚡ open youtube / vibrate / battery\n📚 physics biology chemistry engineering english mathematics government geography\n📸🎤 waec physics');
+ if(await action(t,l))return;
+ if(l.startsWith('learn ')&&t.includes('=')){let p=t.slice(6).split('=');
+  learned[p[0].trim().toLowerCase()]=p[1].trim();
+  localStorage.setItem('starlx',JSON.stringify(learned));return addMsg('bot','🧠 Learned');}
+ for(let k in learned)if(l.includes(k))return addMsg('bot','⭐ '+learned[k]);
+ if(l.startsWith('waec')){let s=Object.keys(WAEC).find(x=>l.includes(x))||'mathematics';
+  waec=WAEC[s];return addMsg('bot','📚 WAEC '+s+'\n'+waec.q);}
+ if(/latest|current|today|news|score|weather|dollar|breaking/.test(l))return askPermission(t);
+ if(l.startsWith('search '))return askPermission(t.slice(7));
+ if(l.includes('where am i')){navigator.geolocation.getCurrentPosition(
+  p=>addMsg('bot','📍 https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude),
+  ()=>addMsg('bot','❌ Blocked'));return}
+ if(l.includes('exact time'))return addMsg('bot','🕐 '+new Date().toLocaleString('en-GH'));
+ let u=uniCalc(t);if(u)return addMsg('bot',u);
+ let c=calc(t);if(c)return addMsg('bot',c);
+ for(let i=0;i<GIST.length;i++)if(GIST[i][0].test(l))return addMsg('bot',pick(GIST[i][1]));
+ brain(t);}
+addMsg('bot','Yo chale ⭐ Starlx v57 🔍\nTry: search quantum computer');
 </script>
 </body>
 </html>
