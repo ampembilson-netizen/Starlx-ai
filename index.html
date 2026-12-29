@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Starlx ⭐ v57</title>
+<title>Starlx ⭐ v58 RESTORE</title>
 <meta name="theme-color" content="#0f172a">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
@@ -16,19 +16,19 @@ header small{display:block;font-size:11px;color:#cbd5e1}
 input{flex:1;padding:12px;border:0;border-radius:20px;font-size:16px;min-width:0}
 button{border:0;border-radius:20px;padding:0 13px;background:#f59e0b;font-weight:bold}
 </style></head><body>
-<header>⭐ Starlx v57 <small>🔍 Gather+Summarize • 🎓 University • ⚡ Action</small></header>
+<header>⭐ Starlx v58 <small>💬 Big Gist • 🔍 Summarize • 🎓 University • ⚡ Action</small></header>
 <div id="chat"></div>
 <div class="bar">
 <button onclick="document.getElementById('pic').click()">📸</button>
 <input type="file" id="pic" accept="image/*" hidden onchange="solvePicture(this)">
 <button onclick="voice()">🎤</button>
-<input id="inp" placeholder="Ask or command..." onkeydown="if(event.key=='Enter')send()">
+<input id="inp" placeholder="Gist, ask or command..." onkeydown="if(event.key=='Enter')send()">
 <button onclick="send()">Send</button>
 </div>
 <script>
 const chat=document.getElementById('chat'),inp=document.getElementById('inp');
 let learned={};try{learned=JSON.parse(localStorage.getItem('starlx')||'{}')}catch(e){}
-let voiceFeatures=null,waec=null,pendingSearch=null;
+let voiceFeatures=null,waec=null,pendingSearch=null,torchStream=null;
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function addMsg(w,t){let d=document.createElement('div');d.className='msg '+w;
  d.innerHTML=esc(t).replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>');
@@ -40,43 +40,74 @@ function askPermission(q){pendingSearch=q;addMsg('bot','📰 I no get "'+q+'" of
 
 const KNOW={
 matter:'⚛️ Matter anything wey get mass + occupy space. Solid liquid gas plasma',
-solid:'🧊 Fixed shape+volume',liquid:'💧 Fixed volume, container shape',gas:'💨 No fixed shape/volume',
+solid:'🧊 Fixed shape+volume',liquid:'💧 Fixed volume, container shape',gas:'💨 No fixed shape/volume',plasma:'🔥 Ionized gas sun lightning',
 force:'💪 F=m×a Newton',gravity:'🌍 g=10m/s²',velocity:'🏃 displacement/time',acceleration:'🏃 a=(v-u)/t',
-energy:'⚡ KE=½mv² PE=mgh',power:'⚡ Watt P=IV',pressure:'💨 P=F/A',wave:'🌊 v=fλ',
-light:'💡 3×10⁸m/s',electricity:'⚡ V=IR',magnet:'🧲 North south like repel',heat:'🔥 Conduction convection radiation',
-motion:'🚗 v=u+at s=ut+½at²',momentum:'💥 p=mv',photosynthesis:'🌿 6CO₂+6H₂O+sun→C₆H₁₂O₆+6O₂',
-cell:'🔬 Mitochondria powerhouse nucleus control',dna:'🧬 Double helix A-T C-G',
-respiration:'🫁 Glucose+O₂→CO₂+water+energy',heart:'❤️ 4 chambers',blood:'🩸 RBC oxygen WBC disease',
-enzyme:'🧪 Catalyst',osmosis:'💧 Dilute→concentrated',mitosis:'🔬 2 identical cells',meiosis:'🔬 Gametes half',
+energy:'⚡ KE=½mv² PE=mgh Joule',power:'⚡ Watt P=IV',pressure:'💨 P=F/A',wave:'🌊 v=fλ',
+light:'💡 3×10⁸m/s reflection refraction',electricity:'⚡ V=IR',magnet:'🧲 North south like repel',heat:'🔥 Conduction convection radiation',
+motion:'🚗 v=u+at s=ut+½at²',momentum:'💥 p=mv',density:'⚖️ mass/volume',friction:'🛑 Oppose motion',
+photosynthesis:'🌿 6CO₂+6H₂O+sun→C₆H₁₂O₆+6O₂',cell:'🔬 Mitochondria powerhouse nucleus control',dna:'🧬 Double helix A-T C-G',
+respiration:'🫁 Glucose+O₂→CO₂+water+energy',heart:'❤️ 4 chambers',blood:'🩸 RBC oxygen WBC disease platelets clot',
+enzyme:'🧪 Catalyst',osmosis:'💧 Dilute→concentrated',diffusion:'💨 High→low concentration',mitosis:'🔬 2 identical cells',meiosis:'🔬 Gametes half',
 atom:'⚛️ Proton neutron electron',acid:'🧪 pH<7',alkali:'🧪 pH>7',periodic:'🧪 Atomic number',
-bond:'🔗 Ionic transfer covalent share',mole:'🧪 6.02×10²³',oxidation:'🔥 OIL RIG',
-circuit:'🔌 Series parallel V=IR',engine:'🚗 Intake compression power exhaust',bridge:'🌉 Beam arch suspension',
+bond:'🔗 Ionic transfer covalent share',mole:'🧪 6.02×10²³ moles=mass/molar',oxidation:'🔥 OIL RIG',
+electrolysis:'⚡ Electricity break compound',circuit:'🔌 Series parallel V=IR',engine:'🚗 Intake compression power exhaust',bridge:'🌉 Beam arch suspension truss',
 concrete:'🏗️ Cement sand stone water steel',gear:'⚙️ Speed torque',robot:'🤖 Sensor controller motor',
 solar:'☀️ Photovoltaic',transistor:'🔌 Switch amplify',noun:'📝 Name person place thing',verb:'📝 Action',
-adjective:'📝 Describe noun',tense:'📝 Present past future',essay:'✍️ Intro body conclusion',
-synonym:'📝 rapid=fast',antonym:'📝 hot≠cold',algebra:'🧮 2x+6=14 x=4',fraction:'🧮 Part whole',
-percentage:'🧮 Per100',triangle:'🔺 180° ½bh Pythagoras',circle:'⭕ πr² 2πr',probability:'🎲 Favourable/total',
-indices:'🧮 a²×a³=a⁵',quadratic:'🧮 x=[-b±√(b²-4ac)]/2a',trigonometry:'📐 SOHCAHTOA',
-democracy:'🗳️ By people vote',constitution:'📜 Ghana 1992',parliament:'🏛️ 275 MPs',president:'👑 Head state 4yr',
+adjective:'📝 Describe noun',adverb:'📝 Describe verb',pronoun:'📝 He she it',tense:'📝 Present past future',essay:'✍️ Intro body conclusion',
+synonym:'📝 rapid=fast',antonym:'📝 hot≠cold',metaphor:'📝 Life is journey',simile:'📝 Like/as brave as lion',
+algebra:'🧮 2x+6=14 x=4',fraction:'🧮 Part whole',percentage:'🧮 Per100',triangle:'🔺 180° ½bh Pythagoras',circle:'⭕ πr² 2πr',probability:'🎲 Favourable/total',
+indices:'🧮 a²×a³=a⁵',quadratic:'🧮 x=[-b±√(b²-4ac)]/2a',trigonometry:'📐 SOHCAHTOA',logarithm:'🧮 log inverse power',
+democracy:'🗳️ By people vote',constitution:'📜 Ghana 1992',parliament:'🏛️ 275 MPs make laws',president:'👑 Head state 4yr',
 judiciary:'⚖️ Courts interpret law',election:'🗳️ Electoral Commission',climate:'🌦️ Long weather',
-river:'🏞️ Volta erosion',mountain:'⛰️ Afadjato',population:'👥 Density census',latitude:'🌍 Equator0°',
+river:'🏞️ Volta erosion deposition',mountain:'⛰️ Afadjato',population:'👥 Density census',latitude:'🌍 Equator0°',longitude:'🌍 Greenwich0°',
 earthquake:'🌍 Tectonic Richter',map:'🗺️ Scale key north',soil:'🌱 Sandy clay loamy',
 ghana:'🇬🇭 Accra 6Mar1957 Nkrumah',computer:'💻 Input process output CPU',internet:'🌐 Worldwide network',
-inflation:'💸 Prices rise money fall',food:'🍲 Energy growth',water:'💧 H₂O boil100°C',
+inflation:'💸 Prices rise money fall',food:'🍲 Energy growth',water:'💧 H₂O boil100°C freeze0°C',twi:'🇬🇭 Maakye Medaase',
 calculus:'🎓 Differentiate slope integrate area',matrix:'🎓 determinant [[2,3],[1,4]]',
 vector:'🎓 Dot (1,2,3).(4,5,6)',thermodynamics:'🎓 ΔU=Q-W PV=nRT',entropy:'🎓 Disorder increase',
-quantum:'🎓 E=hf Heisenberg',relativity:'🎓 E=mc²',organic:'🎓 Alkane CnH2n+2 -OH',
-equilibrium:'🎓 Le Chatelier',algorithm:'🎓 Big O',python:'💻 print("hello")',database:'💻 SQL SELECT',
-statistics:'🎓 Mean median SD',mechanics:'🎓 Torque rFsinθ',fluid:'🎓 Bernoulli'
+quantum:'🎓 E=hf Heisenberg',relativity:'🎓 E=mc²',organic:'🎓 Alkane CnH2n+2 alcohol -OH',
+equilibrium:'🎓 Le Chatelier',algorithm:'🎓 Big O steps',python:'💻 print("hello")',database:'💻 SQL SELECT',
+statistics:'🎓 Mean median SD normal',mechanics:'🎓 Torque rFsinθ',fluid:'🎓 Bernoulli constant'
 };
-const SUBJECTS={physics:'⚛️ matter force gravity energy quantum',biology:'🌿 photosynthesis cell dna mitosis',
-chemistry:'🧪 matter atom acid mole organic',engineering:'⚙️ circuit bridge robot fluid',
-english:'📝 noun verb essay',mathematics:'🧮 algebra quadratic calculus matrix',maths:'🧮 algebra calculus',
-government:'🏛️ democracy constitution election',geography:'🌍 climate river map',university:'🎓 calculus matrix quantum'};
-const GIST=[[/how far|how are you/,['Chale I dey fine 😎 You?']],[/hello|hi|hey/,['Yo boss ⭐']],
-[/bore/,['Bore yawa 😭']],[/joke/,['Why kenkey no fight? E wrap matter 😂']],[/tired/,['Rest small 😴']],
-[/sad/,['I dey here ❤️']],[/happy|bravo/,['Eii 🔥']],[/thank/,['Anytime 🙏']],[/bye/,['Bye 👋']],
-[/who are you/,['Starlx ⭐ v57']]];
+const SUBJECTS={physics:'⚛️ PHYSICS matter force gravity energy wave electricity quantum thermodynamics',
+biology:'🌿 BIOLOGY photosynthesis cell dna mitosis enzyme osmosis',
+chemistry:'🧪 CHEMISTRY matter atom acid mole bond organic equilibrium',
+engineering:'⚙️ ENGINEERING circuit bridge robot gear fluid mechanics',
+english:'📝 ENGLISH noun verb adjective essay metaphor synonym',
+mathematics:'🧮 MATHS algebra quadratic calculus matrix statistics',maths:'🧮 MATHS algebra quadratic calculus',
+government:'🏛️ GOVT democracy constitution parliament election judiciary',
+geography:'🌍 GEOG climate river map population soil',university:'🎓 calculus matrix quantum organic statistics fluid'};
+
+// 💬 BIG GIST MODE RESTORED
+const GIST=[
+[/how far|how are you|weytin dey sup|what dey sup|how body/,['Chale I dey fine paa 😎 You nko, how body?','I dey kampe boss 🔥 Weytin dey sup for your side?','Herh I dey o 😂 You just wake?']],
+[/^(hello|hi|hey|yo|chale|boss)\b/,['Yo chale ⭐ Weytin dey sup?','Eii boss 😎 I dey here, gist me','Chaleee 🔥 Talk to me']],
+[/\beii+\b|herh|ei\b/,['Eiiiii 😂 Weytin happen boss?','Herh! Talk am make I hear 👀']],
+[/bore|bored|boring/,['Bore be yawa 😭 Make we gist, joke, or subject?','Chale bore dey kill 😂 Type joke']],
+[/joke|make me laugh/,['Why kenkey no dey fight? E wrap ein matter 😂','Why maths book sad? E get plenty problems 😭😂','Weytin jollof tell waakye? You too dey mix matter 😂']],
+[/tired|sleepy|i wan sleep/,['Rest small boss 😴 Body no be firewood','Chale sleep small, Starlx go dey here ⭐']],
+[/sad|cry|depressed|i no dey happy/,['Aww boss ❤️ I dey here, weytin happen?','No cry chale 🫂 Gist me make e light']],
+[/happy|bravo|nice one|good job/,['Eiiiii 🔥🔥 Na so boss!','Bravooo ⭐ You be star']],
+[/thank|medaase/,['Anytime boss 🙏⭐','Medaase pii 😎']],
+[/bye|good night|later/,['Bye boss 👋 Take care o','Good night 🌙 Dream big']],
+[/good morning|maakye/,['Maakye boss ☀️ How night be?']],[/good afternoon/,['Maaha boss ☀️']],[/good evening/,['Maadwo boss 🌆']],
+[/who are you|your name/,['Na Starlx ⭐ your gist + school + action paddy, no API key']],
+[/hungry|i wan chop|food/,['Chale hunger be real 😭 Jollof or waakye?','Go chop small boss 🍲 Kenkey dey call you']],
+[/money no dey|broke|no money/,['Chale sika sem 😭 E go better boss, hustle dey','Broke today no mean broke forever 💪']],
+[/school.*hard|exam|waec.*hard/,['School hard but you harder 💪 Type waec physics make we practice','Exam no go kill we boss 📚 Small small']],
+[/love|crush|girlfriend|boyfriend/,['Eii love matter ❤️😂 Gist me, who be that?']],
+[/football|black stars|arsenal|chelsea|man u|barcelona|madrid/,['Football gist ⚽🔥 Which team you dey support boss?']],
+[/music|sarkodie|shatta|stonebwoy|song/,['Music dey sweet 🎵 Type: open youtube Sarkodie']],
+[/i dey|i am fine|im fine|i\'m fine/,['Nice one boss 😎 Weytin we dey do today?']],
+[/ok|okay|alright|cool/,['Cool cool 😎 Next weytin?','Bet boss ⭐']],
+[/yes|yeah/,['Yesss 🔥']],[/no\b|nope/,['Ah why boss 😂']],
+[/sorry/,['No wahala boss ❤️']],[/please/,['Say less boss ⭐']]
+];
+const GIST_FALLBACK=[
+'Eii boss 😂 I hear you, but that one no dey my offline brain yet. Gist me more or type YES make I search summarize am?',
+'Chale that matter deep o 👀 Explain small, or make I gather online summarize?',
+'Herh 😎 I dey learn. Type learn word = meaning, or YES make I search am.'
+];
 
 function uniCalc(t){let l=t.toLowerCase().trim(),m;
  m=l.match(/differentiate\s+(.+)|derivative of\s+(.+)/);
@@ -97,6 +128,11 @@ function uniCalc(t){let l=t.toLowerCase().trim(),m;
  m=l.match(/inverse\s*\[\[(-?[\d.]+),(-?[\d.]+)\],\[(-?[\d.]+),(-?[\d.]+)\]\]/);
  if(m){let a=+m[1],b=+m[2],c=+m[3],d=+m[4],det=a*d-b*c;
   return det?'🎓 Inverse=[['+(d/det)+','+(-b/det)+'],['+(-c/det)+','+(a/det)+']]':'🎓 No inverse';}
+ m=l.match(/\((-?[\d.]+)([+-])([\d.]+)i\)\s*([+*x])\s*\((-?[\d.]+)([+-])([\d.]+)i\)/);
+ if(m){let a=+m[1],b=(m[2]==='-'?-1:1)*+m[3],c=+m[5],d=(m[6]==='-'?-1:1)*+m[7];
+  return m[4]==='+'?'🎓 '+(a+c)+((b+d)>=0?'+':'')+(b+d)+'i':'🎓 '+(a*c-b*d)+((a*d+b*c)>=0?'+':'')+(a*d+b*c)+'i';}
+ m=l.match(/\((-?[\d.]+),(-?[\d.]+),(-?[\d.]+)\)\s*\.\s*\((-?[\d.]+),(-?[\d.]+),(-?[\d.]+)\)/);
+ if(m){let v=m.slice(1).map(Number);return '🎓 Dot = '+(v[0]*v[3]+v[1]*v[4]+v[2]*v[5]);}
  m=l.match(/limit\s*x\s*->\s*(-?[\d.]+)\s*(?:of\s*)?(.+)/);
  if(m){try{return '🎓 Limit = '+Function('x','return ('+m[2].replace(/\^/g,'**').replace(/(\d)x/g,'$1*x')+')')(+m[1])}catch(e){}}
  return null;}
@@ -104,10 +140,16 @@ function calc(t){let l=t.toLowerCase().replace(/calculate|what is|solve|find/g,'
  m=l.match(/^(-?[\d.]*)x\^2\s*([+-])\s*([\d.]*)x\s*([+-])\s*([\d.]+)\s*=\s*0$/);
  if(m){let a=m[1]===''?1:m[1]==='-'?-1:+m[1],b=(m[2]==='-'?-1:1)*(m[3]===''?1:+m[3]),c=(m[4]==='-'?-1:1)*+m[5],d=b*b-4*a*c;
   return d<0?'🧮 No real root':'🧮 x='+((-b+Math.sqrt(d))/(2*a))+' or '+((-b-Math.sqrt(d))/(2*a));}
+ m=l.match(/(-?[\d.]*)x\s*([+-])\s*([\d.]*)y\s*=\s*(-?[\d.]+)[,;]\s*(-?[\d.]*)x\s*([+-])\s*([\d.]*)y\s*=\s*(-?[\d.]+)/);
+ if(m){let a1=m[1]===''?1:+m[1],b1=(m[2]==='-'?-1:1)*(m[3]===''?1:+m[3]),c1=+m[4],
+  a2=m[5]===''?1:+m[5],b2=(m[6]==='-'?-1:1)*(m[7]===''?1:+m[7]),c2=+m[8],det=a1*b2-a2*b1;
+  return det?'🧮 x='+((c1*b2-c2*b1)/det)+' y='+((a1*c2-a2*c1)/det):'🧮 No solution';}
  m=l.match(/^(sin|cos|tan)\s*\(?([\d.]+)\)?/);if(m)return '🧮 '+Math[m[1]](+m[2]*Math.PI/180).toFixed(4);
  m=l.match(/sqrt\s*\(?([\d.]+)\)?/);if(m)return '🧮 √'+m[1]+'='+Math.sqrt(+m[1]);
  m=l.match(/^([\d]+)!/);if(m){let f=1;for(let i=2;i<=+m[1];i++)f*=i;return '🧮 '+f}
  m=l.match(/^([\d.]+)%\s*of\s*([\d.]+)$/);if(m)return '🧮 '+(+m[1]/100*+m[2]);
+ m=l.match(/mean of\s*([\d.,\s]+)/);if(m){let a=m[1].split(/[,\s]+/).filter(Boolean).map(Number);
+  return '🧮 Mean='+(a.reduce((x,y)=>x+y,0)/a.length);}
  m=l.match(/(-?[\d.]+)x\s*([+-])\s*([\d.]+)\s*=\s*(-?[\d.]+)/);
  if(m)return '🧮 x='+((+m[4]-(m[2]==='+'?+m[3]:-+m[3]))/+m[1]);
  let expr=l.replace(/=/g,'').replace(/x/g,'*').replace(/×/g,'*').replace(/÷/g,'/').replace(/\^/g,'**');
@@ -115,74 +157,85 @@ function calc(t){let l=t.toLowerCase().replace(/calculate|what is|solve|find/g,'
   try{let a=Function('return ('+expr+')')();if(isFinite(a))return '🧮 Answer='+(Math.round(a*1e6)/1e6)}catch(e){}}
  return null;}
 
-// 🔍 GATHER + SUMMARIZE
 function summarize(text,query){
- let words=query.toLowerCase().replace(/what is|who is|latest|search|define|\?/g,'')
-  .split(/\s+/).filter(w=>w.length>2);
+ let words=query.toLowerCase().replace(/what is|who is|latest|search|define|\?/g,'').split(/\s+/).filter(w=>w.length>2);
  let sentences=text.replace(/\s+/g,' ').match(/[^.!?]+[.!?]+/g)||[text];
- let scored=sentences.map(s=>{
-  let score=0,low=s.toLowerCase();
+ let scored=sentences.map(s=>{let score=0,low=s.toLowerCase();
   words.forEach(w=>{if(low.includes(w))score+=2});
-  if(s.length>40&&s.length<220)score+=1;
-  return {s:s.trim(),score};
- }).filter(x=>x.s.length>25).sort((a,b)=>b.score-a.score);
- let top=[];
- for(let x of scored){
-  if(top.length>=5)break;
-  if(!top.some(y=>y.slice(0,40)===x.s.slice(0,40)))top.push(x.s);
- }
- return top;
-}
+  if(s.length>40&&s.length<220)score+=1;return{s:s.trim(),score};})
+  .filter(x=>x.s.length>25).sort((a,b)=>b.score-a.score);
+ let top=[];for(let x of scored){if(top.length>=5)break;
+  if(!top.some(y=>y.slice(0,40)===x.s.slice(0,40)))top.push(x.s);}
+ return top;}
 async function gatherAndSummarize(q){
  let wait=addMsg('bot','🔍 Dey gather + summarize only wetin you need: '+q);
  let texts=[],sources=[];
- try{
-  let r=await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+
-   encodeURIComponent(q)+'&srlimit=3&format=json&origin=*');
-  let j=await r.json();
+ try{let r=await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+
+   encodeURIComponent(q)+'&srlimit=3&format=json&origin=*');let j=await r.json();
   for(let item of j.query.search){
    let r2=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(item.title));
    let s=await r2.json();
-   if(s.extract){texts.push(s.extract);sources.push(item.title+' - '+s.content_urls.desktop.page)}
-  }
- }catch(e){}
- try{
-  let r=await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1');
+   if(s.extract){texts.push(s.extract);sources.push(item.title+' - '+s.content_urls.desktop.page)}}}catch(e){}
+ try{let r=await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1');
   let j=await r.json();
   if(j.AbstractText){texts.push(j.AbstractText);if(j.AbstractURL)sources.push(j.AbstractURL)}
-  (j.RelatedTopics||[]).slice(0,3).forEach(x=>{if(x.Text)texts.push(x.Text)});
- }catch(e){}
+  (j.RelatedTopics||[]).slice(0,3).forEach(x=>{if(x.Text)texts.push(x.Text)});}catch(e){}
  if(!texts.length){wait.textContent='🔍 I no fit gather am boss, try different words.';return}
  let points=summarize(texts.join(' '),q);
  wait.textContent='🔍⭐ Summary: '+q+'\n\n'+points.map(p=>'• '+p).join('\n')+
   (sources.length?'\n\n📚 Source:\n'+sources.slice(0,3).join('\n'):'');
- chat.scrollTop=chat.scrollHeight;
-}
+ chat.scrollTop=chat.scrollHeight;}
 
 async function action(t,l){
  function open(url,msg){window.open(url,'_blank');addMsg('bot',msg);return true}
  if(l.startsWith('open youtube'))return open('https://youtube.com/results?search_query='+encodeURIComponent(t.slice(12)),'▶️ YouTube');
  if(l.startsWith('open tiktok'))return open('https://tiktok.com/search?q='+encodeURIComponent(t.slice(11)),'🎵 TikTok');
+ if(l.startsWith('open google'))return open('https://google.com/search?q='+encodeURIComponent(t.slice(11)),'🔍 Google');
  if(l.startsWith('open facebook'))return open('https://facebook.com','📘 Facebook');
  if(l.startsWith('open instagram'))return open('https://instagram.com','📸 Instagram');
+ if(l.startsWith('open twitter')||l.startsWith('open x'))return open('https://x.com','🐦 X');
  if(l.startsWith('open spotify'))return open('https://open.spotify.com/search/'+encodeURIComponent(t.slice(12)),'🎧 Spotify');
- if(l.startsWith('map '))return open('https://maps.google.com/?q='+encodeURIComponent(t.slice(4)),'📍 Maps');
+ if(l.startsWith('open whatsapp'))return open('https://wa.me/','💬 WhatsApp');
+ if(l.startsWith('map ')||l.startsWith('directions to '))
+  return open('https://maps.google.com/?q='+encodeURIComponent(t.replace(/map |directions to /i,'')),'📍 Maps');
  if(l.startsWith('call ')){location.href='tel:'+t.slice(5).replace(/\s/g,'');addMsg('bot','📞 Calling');return true}
  if(l.startsWith('whatsapp ')){let p=t.slice(9).trim().split(' '),num=p.shift().replace(/\D/g,'');
   if(num.startsWith('0'))num='233'+num.slice(1);
-  return open('https://wa.me/'+num+'?text='+encodeURIComponent(p.join(' ')),'💬 WhatsApp ready');}
- if(l==='vibrate'){if(navigator.vibrate)navigator.vibrate([200,100,200]);addMsg('bot','📳');return true}
+  return open('https://wa.me/'+num+'?text='+encodeURIComponent(p.join(' ')),'💬 WhatsApp ready, tap send');}
+ if(l.startsWith('sms ')){let p=t.slice(4).trim().split(' '),num=p.shift();
+  location.href='sms:'+num+'?body='+encodeURIComponent(p.join(' '));addMsg('bot','✉️ SMS ready');return true}
+ if(l.startsWith('email ')){let p=t.slice(6).trim().split(' ');
+  location.href='mailto:'+p.shift()+'?body='+encodeURIComponent(p.join(' '));addMsg('bot','📧 Email ready');return true}
+ if(l==='vibrate'){if(navigator.vibrate)navigator.vibrate([200,100,200]);addMsg('bot','📳 Vibrate');return true}
+ if(l.startsWith('copy ')){try{await navigator.clipboard.writeText(t.slice(5));addMsg('bot','📋 Copied')}catch(e){addMsg('bot','📋 Blocked')}return true}
+ if(l.startsWith('share')){let txt=t.slice(5).trim()||'Starlx ⭐';
+  if(navigator.share)navigator.share({title:'Starlx',text:txt,url:location.href});
+  else addMsg('bot','🔗 '+location.href);return true}
  if(l.startsWith('timer ')){let s=parseInt(l.replace(/\D/g,''))||10;addMsg('bot','⏰ '+s+'s');
-  setTimeout(()=>{addMsg('bot','⏰ TIME UP!');speak('Time up boss')},s*1000);return true}
- if(l==='battery'){try{let b=await navigator.getBattery();addMsg('bot','🔋 '+Math.round(b.level*100)+'%')}catch(e){addMsg('bot','🔋 Blocked')}return true}
+  setTimeout(()=>{addMsg('bot','⏰ TIME UP!');speak('Time up boss');if(navigator.vibrate)navigator.vibrate(500)},s*1000);return true}
+ if(l.startsWith('alarm ')){let m=l.match(/(\d{1,2}):(\d{2})/);if(!m){addMsg('bot','⏰ alarm 7:00');return true}
+  let now=new Date(),alarm=new Date();alarm.setHours(+m[1],+m[2],0);
+  if(alarm<now)alarm.setDate(alarm.getDate()+1);
+  addMsg('bot','⏰ Alarm '+m[1]+':'+m[2]+' keep Starlx open');
+  setTimeout(()=>{addMsg('bot','⏰ ALARM!');speak('Alarm boss');if(navigator.vibrate)navigator.vibrate([500,200,500])},alarm-now);return true}
+ if(l==='flashlight'||l==='torch'){
+  try{if(torchStream){torchStream.getTracks().forEach(x=>x.stop());torchStream=null;addMsg('bot','🔦 Off');return true}
+   torchStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+   await torchStream.getVideoTracks()[0].applyConstraints({advanced:[{torch:true}]});
+   addMsg('bot','🔦 On, type flashlight again off');
+  }catch(e){addMsg('bot','🔦 No support')}return true}
+ if(l==='battery'){try{let b=await navigator.getBattery();
+  addMsg('bot','🔋 '+Math.round(b.level*100)+'% '+(b.charging?'charging ⚡':''))}catch(e){addMsg('bot','🔋 Blocked')}return true}
  if(l==='clear'){chat.innerHTML='';addMsg('bot','🧹 Cleared');return true}
- if(l.startsWith('say ')){speak(t.slice(4));addMsg('bot','🔊');return true}
- return false;
-}
+ if(l.startsWith('say ')){speak(t.slice(4));addMsg('bot','🔊 Talking');return true}
+ if(l==='stop talking'){speechSynthesis.cancel();addMsg('bot','🔇 Stopped');return true}
+ return false;}
+
 function brain(q){let l=q.toLowerCase();
  for(let s in SUBJECTS)if(l===s)return addMsg('bot',SUBJECTS[s]);
  for(let k in KNOW)if(l.includes(k))return addMsg('bot',KNOW[k]);
- askPermission(q);}
+ // gist fallback before search, but still allow YES search
+ pendingSearch=q;addMsg('bot',pick(GIST_FALLBACK));}
 async function solvePicture(input){let file=input.files[0];if(!file)return;
  let d=document.createElement('div');d.className='msg bot';
  d.innerHTML='<img src="'+URL.createObjectURL(file)+'"><br>📸 Reading...';chat.appendChild(d);
@@ -211,14 +264,15 @@ async function voice(){let R=window.SpeechRecognition||window.webkitSpeechRecogn
  r.start();}
 const WAEC={physics:{q:'Unit force? A)Joule B)Newton C)Watt D)Volt',a:'b',e:'Newton'},
 biology:{q:'Powerhouse? A)Nucleus B)Ribosome C)Mitochondria D)Vacuole',a:'c',e:'Mitochondria'},
+chemistry:{q:'pH acid? A)7 B)Above7 C)Below7 D)14',a:'c',e:'Below 7'},
 mathematics:{q:'2x+6=14 A)3 B)4 C)5 D)10',a:'b',e:'x=4'}};
 async function handle(t){let l=t.toLowerCase().trim();
  if(pendingSearch&&/^(yes|yeah|ok|search)$/.test(l)){
   let q=pendingSearch;pendingSearch=null;return gatherAndSummarize(q);}
- if(pendingSearch&&/^(no|nope|cancel)$/.test(l)){pendingSearch=null;return addMsg('bot','👍 Offline');}
+ if(pendingSearch&&/^(no|nope|cancel)$/.test(l)){pendingSearch=null;return addMsg('bot','👍 Offline gist continue');}
  if(waec&&/^[abcd]$/.test(l)){addMsg('bot',(l===waec.a?'✅ ':'❌ ')+waec.e);waec=null;return}
  if(l.includes('save my voice'))return saveVoiceprint();
- if(l==='help')return addMsg('bot','⭐ v57\n🔍 search quantum computer → yes → summary\n🧠 what is matter\n🎓 differentiate x^3+2x\n🧮 x^2-5x+6=0\n⚡ open youtube / vibrate / battery\n📚 physics biology chemistry engineering english mathematics government geography\n📸🎤 waec physics');
+ if(l==='help')return addMsg('bot','⭐ v58 RESTORE\n💬 how far / bore / joke / hungry / money no dey\n🔍 search quantum → yes → summary\n🧠 what is matter\n🎓 differentiate x^3+2x / (2+3i)*(1+4i)\n🧮 x^2-5x+6=0 / 2x+3y=13, x-y=1\n⚡ open youtube/tiktok/facebook/instagram/x/spotify/whatsapp\n⚡ call/sms/email/whatsapp number / map / alarm 7:00 / flashlight / copy / share / vibrate / battery\n📚 physics biology chemistry engineering english mathematics government geography university\n📸🎤 waec physics');
  if(await action(t,l))return;
  if(l.startsWith('learn ')&&t.includes('=')){let p=t.slice(6).split('=');
   learned[p[0].trim().toLowerCase()]=p[1].trim();
@@ -236,7 +290,7 @@ async function handle(t){let l=t.toLowerCase().trim();
  let c=calc(t);if(c)return addMsg('bot',c);
  for(let i=0;i<GIST.length;i++)if(GIST[i][0].test(l))return addMsg('bot',pick(GIST[i][1]));
  brain(t);}
-addMsg('bot','Yo chale ⭐ Starlx v57 🔍\nTry: search quantum computer');
+addMsg('bot','Yo chale ⭐ Starlx v58 RESTORE 💬\nHow far boss?');
 </script>
 </body>
 </html>
