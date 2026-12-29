@@ -1,45 +1,85 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Starlx AI</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#6c3ce9">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Gold_star.svg/192px-Gold_star.svg.png">
 <style>
-*{box-sizing:border-box}html,body{height:100%;margin:0}
-body{font-family:system-ui,Arial;background:radial-gradient(circle at top,#2a1660,#0f0f1a 60%);color:#fff;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
-header{padding:12px;background:rgba(20,20,40,.9);display:flex;justify-content:space-between;align-items:center}
-.logo{display:flex;gap:10px;align-items:center;font-size:21px;font-weight:800}
-.orb{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,#fff,#9b5cff 45%,#3b1470);box-shadow:0 0 18px #9b5cff;animation:p 2s infinite}
-@keyframes p{50%{transform:scale(1.08)}}
-.sub{font-size:11px;color:#b9f6ca}
-header button{background:#25253d;color:#fff;border:none;border-radius:12px;padding:9px 11px}
-#chat{flex:1;overflow-y:auto;padding:15px 12px}
-.msg{max-width:86%;padding:11px 14px;margin:8px 0;border-radius:20px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
-.me{background:linear-gradient(135deg,#6c3ce9,#b15cff);margin-left:auto;border-bottom-right-radius:6px}
-.bot{background:#25253d;border-bottom-left-radius:6px}
-.msg img,.msg iframe{width:100%;border-radius:12px;margin-top:8px;border:none}.msg iframe{height:280px}
-a{color:#8ab4ff}
-#box{position:sticky;bottom:0;display:flex;padding:10px;background:#121224;gap:7px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-input{flex:1;padding:13px;border:1px solid #ffffff22;border-radius:24px;font-size:16px;min-width:0;background:#22223a;color:#fff;outline:none}
-#box button{width:48px;height:48px;border:none;border-radius:50%;background:#25253d;color:#fff;font-size:17px;flex:none}
-#sendBtn{width:auto!important;border-radius:24px!important;padding:0 16px;background:linear-gradient(135deg,#6c3ce9,#b15cff)!important;font-weight:700}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0f0f1a;color:#fff;height:100dvh;display:flex;flex-direction:column}
+header{padding:14px;text-align:center;background:#17172b}
+header h1{margin:0;font-size:24px}header p{margin:4px;color:#b9b9d6;font-size:13px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:10px}
+#chips button{white-space:nowrap;border:0;border-radius:20px;padding:9px 14px;background:#26264a;color:#fff}
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:11px 14px;border-radius:17px;line-height:1.45}
+.me{align-self:flex-end;background:#6c3ce9}.bot{align-self:flex-start;background:#22223a}
+#bar{display:flex;gap:8px;padding:12px;background:#17172b}
+#inp{flex:1;border:0;border-radius:24px;padding:13px 16px;font-size:16px;outline:0}
+#bar button{border:0;border-radius:24px;padding:0 16px;background:#6c3ce9;color:#fff;font-weight:bold}
+#mic{background:#26264a!important}
 </style>
 </head>
 <body>
-<header><button onclick="clearChat()">🗑️</button><div class="logo"><div class="orb"></div><div>Starlx AI<div class="sub">● Jarvis v20 app</div></div></div><button id="voiceBtn" onclick="startWake()">🎙️</button></header>
+<header><h1>🔮 Starlx AI</h1><p>Jarvis v22 active ⭐ Accra, Ghana</p></header>
+<div id="chips">
+<button onclick="quick('weather')">🌦️ Weather</button>
+<button onclick="quick('what is the time')">🕐 Time</button>
+<button onclick="quick('tell me a joke')">😂 Joke</button>
+<button onclick="quick('motivate me')">🔥 Motivate me</button>
+<button onclick="quick('help')">❓ Help</button>
+</div>
 <div id="chat"></div>
-<div id="box"><button onclick="mic()">🎤</button><button onclick="askLocation()">📍</button><input id="inp" placeholder="Talk to Starlx..." autocomplete="off"><button id="sendBtn" onclick="send()">Send</button></div>
+<div id="bar">
+<button id="mic" onclick="listen()">🎤</button>
+<input id="inp" placeholder="Message Starlx..." autocomplete="off">
+<button id="sendBtn" onclick="send()">Send</button>
+</div>
 <script>
-let learned=JSON.parse(localStorage.getItem('starlx')||'{}'),chatHist=JSON.parse(localStorage.getItem('starlxChat')||'[]'),notes=JSON.parse(localStorage.getItem('starlxNotes')||'[]'),tasks=JSON.parse(localStorage.getItem('starlxTasks')||'[]'),reminders=JSON.parse(localStorage.getItem('starlxRem')||'[]');
-let myName=localStorage.getItem('starlxName')||'',voiceOn=false,myPos=null,torchStream=null,wakeOn=false;
-function saveAll(){localStorage.setItem('starlxNotes',JSON.stringify(notes));localStorage.setItem('starlxTasks',JSON.stringify(tasks));localStorage.setItem('starlxRem',JSON.stringify(reminders));}
-function scrollDown(){let c=document.getElementById('chat');setTimeout(()=>c.scrollTop=c.scrollHeight,50);}
-if(window.visualViewport)visualViewport.addEventListener('resize',scrollDown);
-function speak(t){if(voiceOn){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t.replace(/https?:\/\/\S+/g,'').slice(0,350)));}}
-function mic(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Use Chrome');let r=new R();r.lang='en-GH';r.onresult=e=>{document.getElementById('inp').value=e.results[0][0].transcript;send();};r.start();}
-function startWake(){
- let
+const chat=document.getElementById('chat'),inp=document.getElementById('inp');
+function add(t,me){const d=document.createElement('div');d.className='msg '+(me?'me':'bot');d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}}
+async function brain(raw){
+ const t=raw.toLowerCase();
+ if(/thank|medaase/.test(t))return 'You welcome boss ⭐ Anytime.';
+ if(/^(hi|hello|hey|yo)\b/.test(t))return 'Hello boss! Starlx dey here ⭐ Wetin we dey do today?';
+ if(t.includes('your name'))return 'I be Starlx AI, your Jarvis from Ghana 🔮⭐';
+ if(t.includes('who created')||t.includes('who made'))return 'Na you create me boss, Ampem Bilson ⭐';
+ if(t.includes('time'))return 'Time be '+new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})+' for Accra 🕐';
+ if(t.includes('date')||t.includes('today'))return 'Today be '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' 📅';
+ if(t.includes('joke'))return ['Why phone no dey hungry? E get plenty apps 😂','Why star no dey fight? E too bright for wahala ⭐😂'][Math.floor(Math.random()*2)];
+ if(t.includes('motivat'))return 'Boss, small small na im build big thing. One step today, another tomorrow 🔥 You fit do am.';
+ if(t.includes('help'))return 'Ask me: weather, time, date, joke, motivate me, or remind me in 1 minute.';
+ if(t.includes('weather')){
+   try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=5.6&longitude=-0.19&current=temperature_2m,weather_code&timezone=Africa%2FAccra');
+   const j=await r.json();return 'Accra weather now: '+j.current.temperature_2m+'°C 🌦️';}
+   catch(e){return 'Weather network no gree load boss, try again.'}
+ }
+ const m=t.match(/remind me in (\d+) minute/);
+ if(m){const n=+m[1];setTimeout(()=>{add('⏰ Reminder boss! '+n+' minute don reach.',false);speak('Reminder boss')},n*60000);return 'Done boss ⏰ I go remind you in '+n+' minute(s). Keep this page open o.'}
+ if(t.includes('bye'))return 'Bye boss 👋 Starlx dey here anytime.';
+ return 'I hear you boss: "'+raw+'" ⭐ Try ask me weather, time, joke, or help.';
+}
+async function send(){
+ const t=inp.value.trim();if(!t)return;
+ add(t,true);inp.value='';
+ const wait=add('Starlx dey think... ⭐',false);
+ wait.textContent=await brain(t);chat.scrollTop=chat.scrollHeight;
+}
+function quick(t){inp.value=t;send()}
+inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+function listen(){
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){add('Mic no support for this browser boss, use Chrome.',false);return}
+ const r=new R();r.lang='en-GB';add('🎤 I dey listen boss...',false);
+ r.onresult=e=>{inp.value=e.results[0][0].transcript;send()};
+ r.onerror=()=>add('I no hear am well boss, try again 🎤',false);
+ r.start();
+}
+add('⭐ Hello boss! Starlx v22 back online. Type hi, or tap Weather.',false);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
