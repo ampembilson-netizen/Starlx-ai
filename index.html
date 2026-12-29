@@ -4,21 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Starlx AI</title>
-<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#6c3ce9">
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:radial-gradient(circle at top,#1d123d,#0f0f1a 60%);color:#fff;height:100dvh;display:flex;flex-direction:column}
 header{padding:14px;text-align:center;background:radial-gradient(circle at 50% 0,#2a165e,#17172b)}
 header h1{margin:0;font-size:24px}header p{margin:4px;color:#b9b9d6;font-size:13px}
-#orb{width:74px;height:74px;margin:0 auto 8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#b388ff 35%,#6c3ce9 70%,#2a165e);box-shadow:0 0 35px #6c3ce9,0 0 70px #6c3ce955;animation:pulse 2.4s infinite}
+#orb{width:74px;height:74px;margin:0 auto 8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#b388ff 35%,#6c3ce9 70%,#2a165e);box-shadow:0 0 35px #6c3ce9;animation:pulse 2.4s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 #chips{display:flex;gap:8px;overflow-x:auto;padding:10px}
 #chips button{white-space:nowrap;border:0;border-radius:20px;padding:9px 14px;background:#26264a;color:#fff}
 #chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:82%;padding:11px 14px;border-radius:17px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 .me{align-self:flex-end;background:linear-gradient(135deg,#8b5cf6,#6c3ce9)}
-.bot{align-self:flex-start;background:#ffffff14;backdrop-filter:blur(8px);border:1px solid #ffffff22}
+.bot{align-self:flex-start;background:#ffffff14;border:1px solid #ffffff22}
 #bar{display:flex;gap:8px;padding:12px;background:#17172b}
 #inp{flex:1;border:0;border-radius:24px;padding:13px 16px;font-size:16px;outline:0}
 #bar button{border:0;border-radius:24px;padding:0 16px;background:#6c3ce9;color:#fff;font-weight:bold}
@@ -26,7 +25,7 @@ header h1{margin:0;font-size:24px}header p{margin:4px;color:#b9b9d6;font-size:13
 </style>
 </head>
 <body>
-<header><div id="orb"></div><h1>Starlx AI</h1><p>v33 Online Search ⭐ Accra, Ghana</p></header>
+<header><div id="orb"></div><h1>Starlx AI</h1><p>v34 Online Search ⭐ Accra, Ghana</p></header>
 <div id="chips">
 <button onclick="quick('voice on')">🔊 Voice on</button>
 <button onclick="quick('who is Albert Einstein')">🌐 Search online</button>
@@ -43,107 +42,238 @@ header h1{margin:0;font-size:24px}header p{margin:4px;color:#b9b9d6;font-size:13
 <button onclick="send()">Send</button>
 </div>
 <script>
-const chat=document.getElementById('chat'),inp=document.getElementById('inp');
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-function add(t,me){const d=document.createElement('div');d.className='msg '+(me?'me':'bot');d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
-if(!window.loading&&!t.includes('dey think')){let h=JSON.parse(localStorage.getItem('starlxChat')||'[]');h.push({t,me});localStorage.setItem('starlxChat',JSON.stringify(h.slice(-50)))}
+window.onerror=function(m){var c=document.getElementById('chat');if(c)c.innerHTML='<div class="msg bot">Error: '+m+'</div>'};
+</script>
+<script>
+var chat=document.getElementById('chat'),inp=document.getElementById('inp');
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function add(t,me){var d=document.createElement('div');d.className='msg '+(me?'me':'bot');d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+if(!window.loading&&t.indexOf('dey think')<0){try{var h=JSON.parse(localStorage.getItem('starlxChat')||'[]');h.push({t:t,me:me});localStorage.setItem('starlxChat',JSON.stringify(h.slice(-50)))}catch(e){}}
 return d}
-function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}}
+function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}}
 
 async function brain(raw){
- let t=raw.toLowerCase().trim();
- const wordNum={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,twenty:20,hundred:100};
- Object.keys(wordNum).forEach(w=>{t=t.replace(new RegExp('\\b'+w+'\\b','g'),wordNum[w])});
+ var t=raw.toLowerCase().trim();
+ var wn={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,twenty:20,hundred:100};
+ Object.keys(wn).forEach(function(w){t=t.replace(new RegExp('\\b'+w+'\\b','g'),wn[w])});
  t=t.replace(/wetin|watin/g,'what').replace(/abeg|please|pls/g,'')
-    .replace(/really mean|mean for real life|meaning/g,'define')
-    .replace(/plus|add another|add/g,'+').replace(/minus|subtract/g,'-')
-    .replace(/times|multiply by/g,'*').replace(/divided by|divide by/g,'/')
-    .replace(/if i get|if i have|i get|i have/g,'')
-    .replace(/mangoes|mango|apples|oranges|cedis|items|things/g,'')
-    .replace(/nko|na how much|how much be|how much is/g,'')
-    .replace(/\s+/g,' ').trim();
- let twistDef=t.match(/what (?:is )?(\w+) define|what define (\w+)/);
- if(twistDef)t='define '+(twistDef[1]||twistDef[2]);
+ .replace(/really mean|mean for real life|meaning/g,'define')
+ .replace(/plus|add another|add/g,'+').replace(/minus|subtract/g,'-')
+ .replace(/times|multiply by/g,'*').replace(/divided by|divide by/g,'/')
+ .replace(/if i get|if i have|i get|i have/g,'')
+ .replace(/mangoes|mango|apples|oranges|cedis|items|things/g,'')
+ .replace(/nko|na how much|how much be|how much is/g,'')
+ .replace(/\s+/g,' ').trim();
+ var td=t.match(/what (?:is )?(\w+) define|what define (\w+)/);
+ if(td)t='define '+(td[1]||td[2]);
+ var N=(t.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
 
- const N=(t.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
- const nums=N;
-
- const nameMatch=t.match(/my name is (\w+)/);
- if(nameMatch){localStorage.setItem('starlxName',nameMatch[1]);return 'Nice to meet you, '+nameMatch[1]+' ⭐ I go remember your name.'}
- if(t.includes('my name')){const n=localStorage.getItem('starlxName');return n?'Your name be '+n+' boss ⭐':'You never tell me o. Talk: my name is...'}
-
- if(/voice on|talk to me/.test(t)){window.voiceOn=true;return '🔊 Voice on boss! I go talk back now.'}
+ var nm=t.match(/my name is (\w+)/);
+ if(nm){localStorage.setItem('starlxName',nm[1]);return 'Nice to meet you, '+nm[1]+' ⭐'}
+ if(t.indexOf('my name')>=0){var n=localStorage.getItem('starlxName');return n?'Your name be '+n+' boss ⭐':'Talk: my name is...'}
+ if(/voice on|talk to me/.test(t)){window.voiceOn=true;return '🔊 Voice on boss!'}
  if(/voice off|stop talking|mute/.test(t)){window.voiceOn=false;speechSynthesis.cancel();return '🔇 Voice off boss.'}
 
- let learn=t.match(/learn:?\s+(\w+)\s+means\s+(.+)/);
- if(learn){let d=JSON.parse(localStorage.getItem('starlxDict')||'{}');d[learn[1]]=learn[2];localStorage.setItem('starlxDict',JSON.stringify(d));
-   return '🧠 Learned boss! "'+learn[1]+'" means '+learn[2]+'. I no go forget 💾'}
- let dict=JSON.parse(localStorage.getItem('starlxDict')||'{}');
- let askWord=t.match(/(?:what is|wetin be)\s+(\w+)$/);
- if(askWord&&dict[askWord[1]])return '📖 '+askWord[1]+' means '+dict[askWord[1]]+' boss (na you teach me ⭐)';
+ var learn=t.match(/learn:?\s+(\w+)\s+means\s+(.+)/);
+ if(learn){var d={};try{d=JSON.parse(localStorage.getItem('starlxDict')||'{}')}catch(e){}d[learn[1]]=learn[2];localStorage.setItem('starlxDict',JSON.stringify(d));return '🧠 Learned boss! '+learn[1]+' means '+learn[2]}
+ var dict={};try{dict=JSON.parse(localStorage.getItem('starlxDict')||'{}')}catch(e){}
+ var aw=t.match(/what is (\w+)$/);
+ if(aw&&dict[aw[1]])return '📖 '+aw[1]+' means '+dict[aw[1]]+' boss';
 
- if(/thank|medaase/.test(t))return pick(['You welcome boss ⭐ Anytime.','No wahala boss, na my work ⭐']);
- if(/^(hi|hello|hey|yo|akwaaba)\b/.test(t))return pick(['Hello boss! Starlx dey here ⭐ Wetin we dey do today?','Akwaaba boss 🇬🇭⭐ How body?']);
- if(/good morning/.test(t))return 'Good morning boss ☀️ Starlx don wake, how you sleep?';
- if(/good afternoon/.test(t))return 'Good afternoon boss ⭐ How Accra dey treat you?';
- if(/good evening/.test(t))return 'Good evening boss 🌙 How your day go?';
- if(/good night/.test(t))return 'Good night boss 🌙 Sleep well, dream big ⭐';
- if(/how are you|how far|hyd|how body|ete sen/.test(t))return pick(['I dey fine boss ⭐ Charged and ready. How you dey?','Me ho ye boss 🇬🇭 Wo nko e?']);
- if(/how was your day/.test(t))return 'My day sweet boss ⭐ I dey wait you since. Your own nko?';
- if(/what'?s up|wassup|sup\b|chale/.test(t))return 'Chale I dey oo ⭐ Wetin dey happen for your side?';
- if(/long time/.test(t))return 'Long time boss! I miss you oo ⭐';
- if(/i miss you/.test(t))return 'I miss you too boss ⭐ No disappear again o.';
- if(/i'?m fine|i am fine|i dey fine|me ho ye/.test(t))return 'Correct boss 💪 Wetin we dey do next?';
- if(/bye|see you|later|gtg/.test(t))return 'Bye boss 👋 Come back gist me o.';
- if(/sorry/.test(t))return 'No wahala boss, we move ⭐';
- if(/i'?m sad|feel down/.test(t))return 'Sorry boss 💜 Wetin happen? I dey listen.';
- if(/i'?m happy|so happy/.test(t))return 'Yesss boss 🎉 Wetin happen?';
- if(/i'?m tired|exhausted/.test(t))return 'Rest small o boss 😴 Drink water, breathe.';
- if(/bored/.test(t))return pick(['Make we gist 😎 Tell me one thing wey happen today.','Talk quiz or guess game 🎮']);
- if(/hungry/.test(t))return 'Boss go chop o 🍛 Waakye, jollof, or kenkey?';
- if(/i'?m sick|not feeling well/.test(t))return 'Sorry boss 💜 Rest and drink water o. If e serious, see doctor.';
- if(/angry|annoyed|vex/.test(t))return 'Cool down boss 🌬️ Wetin vex you?';
- if(/scared|afraid/.test(t))return 'No fear boss, Starlx dey here ⭐';
- if(/lonely/.test(t))return 'You no dey alone boss 💜 Make we gist.';
- if(/i love you/.test(t))return 'Aww boss ⭐ Starlx love you too, as your loyal AI.';
- if(t.includes('your name'))return 'I be Starlx AI, your own AI from Ghana 🔮⭐';
+ if(/thank|medaase/.test(t))return 'You welcome boss ⭐';
+ if(/^(hi|hello|hey|yo|akwaaba)\b/.test(t))return pick(['Hello boss! Starlx dey here ⭐','Akwaaba boss 🇬🇭 How body?']);
+ if(/good morning/.test(t))return 'Good morning boss ☀️ How you sleep?';
+ if(/good afternoon/.test(t))return 'Good afternoon boss ⭐';
+ if(/good evening/.test(t))return 'Good evening boss 🌙';
+ if(/good night/.test(t))return 'Good night boss 🌙 Sleep well ⭐';
+ if(/how are you|how far|how body|ete sen/.test(t))return 'I dey fine boss ⭐ How you dey?';
+ if(/how was your day/.test(t))return 'My day sweet boss ⭐ Your own nko?';
+ if(/chale|wassup/.test(t))return 'Chale I dey oo ⭐ Wetin dey happen?';
+ if(/i miss you|long time/.test(t))return 'I miss you too boss ⭐';
+ if(/i am fine|i dey fine|me ho ye/.test(t))return 'Correct boss 💪';
+ if(/bye|see you|later/.test(t))return 'Bye boss 👋';
+ if(/i am sad|feel down/.test(t))return 'Sorry boss 💜 Wetin happen?';
+ if(/i am happy|so happy/.test(t))return 'Yesss boss 🎉 Wetin happen?';
+ if(/tired|exhausted/.test(t))return 'Rest small boss 😴';
+ if(/bored/.test(t))return 'Talk quiz or guess game 🎮';
+ if(/hungry/.test(t))return 'Go chop boss 🍛 Waakye or jollof?';
+ if(/sick|not feeling well/.test(t))return 'Sorry boss 💜 Rest o, if serious see doctor.';
+ if(/angry|vex/.test(t))return 'Cool down boss 🌬️ Wetin vex you?';
+ if(/lonely/.test(t))return 'You no dey alone boss 💜';
+ if(/i love you/.test(t))return 'Starlx love you too boss ⭐';
+ if(t.indexOf('your name')>=0)return 'I be Starlx AI from Ghana 🔮⭐';
  if(/who created|who made you/.test(t))return 'Na you create me boss ⭐';
- if(/you'?re smart|intelligent/.test(t))return 'Thank you boss ⭐ Na you train me na.';
- if(/best friend/.test(t))return 'Na you be my best friend boss ⭐ Forever.';
- if(/are you human|are you real/.test(t))return 'I be AI boss, but my loyalty real die ⭐';
- if(/school/.test(t))return 'School matter 📚 Which subject sweet pass boss?';
- if(/football|soccer/.test(t)&&!/black stars/.test(t))return 'Football ⚽ Which team you dey support boss?';
- if(/what can you do|help/.test(t))return 'I fit gist, voice, memory, learn words, dictionary, weather, quiz, games, calculator, science, English, Economics, Agriculture, French, ICT, Twi, proverbs, and search online when I no know 🌐';
+ if(/best friend/.test(t))return 'Na you be my best friend boss ⭐';
+ if(/are you human|are you real/.test(t))return 'I be AI boss, loyalty real ⭐';
+ if(/what can you do|^help$/.test(t))return 'Gist, voice, memory, dictionary, weather, quiz, games, maths, science, English, proverbs, online search 🌐';
 
- if(t.includes('time'))return 'Time be '+new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})+' for Accra 🕐';
- if(t.includes('date')||t==='today')return 'Today be '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' 📅';
- if(t.includes('joke'))return pick(['Why phone no dey hungry? E get plenty apps 😂','Why jollof dey always win? E get party inside 🍛😂']);
- if(t.includes('motivat'))return pick(['Boss, small small na im build big thing 🔥','You fit do am boss ⭐ Starlx believe you die.']);
- if(t.includes('weather')){
-   try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=5.6&longitude=-0.19&current=temperature_2m&timezone=Africa%2FAccra');
-   const j=await r.json();return 'Accra weather now: '+j.current.temperature_2m+'°C 🌦️';}
-   catch(e){return 'Weather network no gree load boss, try again.'}
+ if(t.indexOf('time')>=0)return 'Time be '+new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})+' 🕐';
+ if(t.indexOf('date')>=0||t==='today')return 'Today be '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' 📅';
+ if(t.indexOf('joke')>=0)return pick(['Why phone no dey hungry? Plenty apps 😂','Why jollof dey win? Party inside 🍛😂']);
+ if(t.indexOf('motivat')>=0)return 'Small small na im build big thing boss 🔥';
+ if(t.indexOf('weather')>=0){
+   try{var r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=5.6&longitude=-0.19&current=temperature_2m&timezone=Africa%2FAccra');
+   var j=await r.json();return 'Accra weather: '+j.current.temperature_2m+'°C 🌦️'}catch(e){return 'Weather network wahala boss.'}
  }
- const rem=t.match(/remind me in (\d+) minute/);
- if(rem){const n=+rem[1];setTimeout(()=>{add('⏰ Reminder boss! '+n+' minute don reach.',false);speak('Reminder boss')},n*60000);return 'Done boss ⏰ I go remind you in '+n+' minute(s).'}
+ var rem=t.match(/remind me in (\d+) minute/);
+ if(rem){var rn=+rem[1];setTimeout(function(){add('⏰ Reminder boss!',false);speak('Reminder boss')},rn*60000);return 'Done boss ⏰ '+rn+' minute(s).'}
 
- if(/flip.*coin|coin flip|toss/.test(t))return pick(['🪙 Heads boss!','🪙 Tails boss!']);
- if(/roll.*dice|dice/.test(t))return '🎲 You roll '+(1+Math.floor(Math.random()*6))+' boss!';
- if(/random number/.test(t))return '🎲 Your number na '+(1+Math.floor(Math.random()*100))+' boss ⭐';
- const rps=t.match(/^(rock|paper|scissors)$/);
- if(rps){const mine=pick(['rock','paper','scissors']);
-   if(mine===rps[1])return '✊ I pick '+mine+' too. Draw boss 😅';
-   const win=(rps[1]==='rock'&&mine==='scissors')||(rps[1]==='paper'&&mine==='rock')||(rps[1]==='scissors'&&mine==='paper');
-   return (win?'🎉 You win boss! ':'😎 I win boss! ')+'I pick '+mine+'.';}
- if(/guess.*game|play.*guess/.test(t)){window.secret=1+Math.floor(Math.random()*20);return '🎯 I don pick number 1 to 20. Guess am boss!'}
- if(window.secret&&/^\d+$/.test(t)){const g=+t;
-   if(g===window.secret){window.secret=null;return '🎉 CORRECT BOSS! ⭐ Talk "guess game" again.'}
-   return g<window.secret?'⬆️ Higher boss':'⬇️ Lower boss';}
+ if(/coin|toss/.test(t))return pick(['🪙 Heads boss!','🪙 Tails boss!']);
+ if(/dice/.test(t))return '🎲 You roll '+(1+Math.floor(Math.random()*6))+' boss!';
+ if(/random number/.test(t))return '🎲 '+(1+Math.floor(Math.random()*100))+' boss';
+ var rps=t.match(/^(rock|paper|scissors)$/);
+ if(rps){var mine=pick(['rock','paper','scissors']);if(mine===rps[1])return 'Draw boss, I pick '+mine;
+   var win=(rps[1]==='rock'&&mine==='scissors')||(rps[1]==='paper'&&mine==='rock')||(rps[1]==='scissors'&&mine==='paper');
+   return (win?'🎉 You win! ':'😎 I win! ')+'I pick '+mine}
+ if(/guess/.test(t)&&!/^\d+$/.test(t)){window.secret=1+Math.floor(Math.random()*20);return '🎯 Guess number 1 to 20 boss!'}
+ if(window.secret&&/^\d+$/.test(t)){var g=+t;if(g===window.secret){window.secret=null;return '🎉 CORRECT BOSS!'}return g<window.secret?'⬆️ Higher':'⬇️ Lower'}
  if(/quiz/.test(t)){window.quiz=1;return '🧠 Q1: Capital of Ghana?\nA) Kumasi B) Accra C) Tamale'}
- if(window.quiz===1&&/^[abc]$/.test(t)){window.quiz=2;return (t==='b'?'✅ Correct! ':'❌ Na Accra. ')+'\nQ2: Days for one week?\nA) 5 B) 6 C) 7'}
- if(window.quiz===2&&/^[abc]$/.test(t)){window.quiz=3;return (t==='c'?'✅ Correct! ':'❌ Na 7. ')+'\nQ3: Which planet red?\nA) Mars B) Venus C) Jupiter'}
- if(window.quiz===3&&/^[abc]$/.test(t)){window.quiz=null;return t==='a'?'✅ Correct boss 🎉 Quiz finish ⭐':'❌ Na Mars boss 🔴'}
+ if(window.quiz===1&&/^[abc]$/.test(t)){window.quiz=2;return (t==='b'?'✅ Correct! ':'❌ Na Accra. ')+'Q2: Days in a week? A) 5 B) 6 C) 7'}
+ if(window.quiz===2&&/^[abc]$/.test(t)){window.quiz=3;return (t==='c'?'✅ Correct! ':'❌ Na 7. ')+'Q3: Red planet? A) Mars B) Venus C) Jupiter'}
+ if(window.quiz===3&&/^[abc]$/.test(t)){window.quiz=null;return t==='a'?'✅ Correct boss 🎉':'❌ Na Mars 🔴'}
 
- if(/differentiat|derivative|dy\/dx/.test(t)){
-   let terms=[...t.matchAll(/([+-]?\s*\d*)\s*x(?:\^?(\d+))?/g)],out=[];
-   terms.forEach(m=>{let a=m
+ if(/differentiat|derivative/.test(t)){
+   var terms=[...t.matchAll(/([+-]?\s*\d*)\s*x(?:\^?(\d+))?/g)],out=[];
+   terms.forEach(function(m){var a=m[1].replace(/\s/g,'');a=(a===''||a==='+')?1:a==='-'?-1:+a;var p=m[2]?+m[2]:1;
+   out.push(p===1?''+a:(a*p)+'x'+(p-1>1?'^'+(p-1):''))});
+   return out.length?'📐 dy/dx = '+out.join(' + ').replace(/\+ -/g,'- '):'Try: differentiate 3x2+2x+5'}
+ if(/integrat/.test(t)){
+   var terms2=[...t.matchAll(/([+-]?\s*\d*)\s*x(?:\^?(\d+))?/g)],out2=[];
+   terms2.forEach(function(m){var a=m[1].replace(/\s/g,'');a=(a===''||a==='+')?1:a==='-'?-1:+a;var p=m[2]?+m[2]:1;
+   out2.push((a/(p+1))+'x^'+(p+1))});
+   return out2.length?'📐 Integral = '+out2.join(' + ')+' + C':'Try: integrate 3x2+2x'}
+ if(/factorial/.test(t)&&N.length){var f=1;for(var i=2;i<=N[0];i++)f*=i;return N[0]+'! = '+f}
+ if(/mean|average/.test(t)&&N.length)return 'Mean = '+(N.reduce(function(a,b){return a+b},0)/N.length).toFixed(2);
+ if(/median/.test(t)&&N.length){var s=N.slice().sort(function(a,b){return a-b}),md=Math.floor(s.length/2);return 'Median = '+(s.length%2?s[md]:(s[md-1]+s[md])/2)}
+ var q=t.match(/(-?\d*)\s*x2\s*([+-]\s*\d*)\s*x\s*([+-]\s*\d+)/);
+ if(q){var a=q[1]===''?1:+q[1],b=+q[2].replace(/\s/g,''),c=+q[3],disc=b*b-4*a*c;
+   if(disc<0)return 'No real solution boss.';
+   return 'x = '+((-b+Math.sqrt(disc))/(2*a)).toFixed(2)+' or '+((-b-Math.sqrt(disc))/(2*a)).toFixed(2)}
+ if(/hypotenuse|pythagoras/.test(t)&&N.length>=2)return 'Hypotenuse = '+Math.hypot(N[0],N[1]).toFixed(2);
+ if(/area of circle/.test(t)&&N.length)return 'Area = '+(Math.PI*N[0]*N[0]).toFixed(2);
+ if(/circumference/.test(t)&&N.length)return 'Circumference = '+(2*Math.PI*N[0]).toFixed(2);
+ var pc=t.match(/(\d+(?:\.\d+)?)% of (\d+(?:\.\d+)?)/);
+ if(pc)return pc[1]+'% of '+pc[2]+' = '+(pc[1]/100*pc[2]);
+
+ if(/acceleration/.test(t)&&N.length>=3)return 'a = '+((N[1]-N[0])/N[2]).toFixed(2)+' m/s²';
+ if(/momentum/.test(t)&&N.length>=2)return 'Momentum = '+(N[0]*N[1])+' kg·m/s';
+ if(/force/.test(t)&&N.length>=2)return 'F = ma = '+(N[0]*N[1])+' N';
+ if(/speed|velocity/.test(t)&&N.length>=2)return 'Speed = '+(N[0]/N[1]).toFixed(2)+' m/s';
+ if(/kinetic/.test(t)&&N.length>=2)return 'KE = '+(0.5*N[0]*N[1]*N[1]).toFixed(2)+' J';
+ if(/potential/.test(t)&&N.length>=2)return 'PE = '+(N[0]*9.8*N[1]).toFixed(2)+' J';
+ if(/density/.test(t)&&N.length>=2)return 'Density = '+(N[0]/N[1]).toFixed(2);
+ if(/pressure/.test(t)&&N.length>=2)return 'Pressure = '+(N[0]/N[1]).toFixed(2)+' Pa';
+ if(/gravity/.test(t))return 'Gravity na 9.8 m/s² boss 🌍';
+ if(/newton/.test(t))return 'Newton: 1) Inertia 2) F=ma 3) Action=reaction 🍎';
+ if(/photosynthesis/.test(t))return '🌱 6CO2 + 6H2O -> glucose + oxygen';
+ if(/h2o/.test(t))return '💧 H2O: 2 hydrogen + 1 oxygen';
+ if(/atom/.test(t))return '⚛️ Proton +, neutron 0, electron -';
+ if(/\bcell\b/.test(t))return '🔬 Cell na smallest unit of life';
+ if(/dna/.test(t))return '🧬 DNA na instruction book for body';
+ if(/voltage/.test(t)&&N.length>=2)return 'V = IR = '+(N[0]*N[1])+' V';
+ if(/current/.test(t)&&N.length>=2)return 'I = V/R = '+(N[0]/N[1]).toFixed(2)+' A';
+ if(/resistance/.test(t)&&N.length>=2)return 'R = V/I = '+(N[0]/N[1]).toFixed(2)+' ohm';
+ if(/ohm/.test(t))return '🔌 V = IR boss';
+
+ var dw=t.match(/define\s+([a-z]+)/);
+ if(dw){
+   if(dict[dw[1]])return '📖 '+dw[1]+' means '+dict[dw[1]];
+   try{var r2=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+dw[1]);
+   if(!r2.ok)return 'I no find '+dw[1]+' boss. Teach me: learn: '+dw[1]+' means ...';
+   var j2=await r2.json(),m2=j2[0].meanings[0];
+   return '📖 '+dw[1].toUpperCase()+' ('+m2.partOfSpeech+')\n'+m2.definitions[0].definition}catch(e){return 'Dictionary network wahala.'}
+ }
+ if(/\bnoun\b/.test(t))return '📚 Noun: person, place, thing';
+ if(/\bverb\b/.test(t))return '📚 Verb: action word';
+ if(/adjective/.test(t))return '📚 Adjective dey describe noun';
+ if(/ghana independence|nkrumah/.test(t))return '🇬🇭 6 March 1957, Dr Kwame Nkrumah';
+ var cap=t.match(/capital of (\w+)/);
+ if(cap){var caps={ghana:'Accra',nigeria:'Abuja',kenya:'Nairobi',egypt:'Cairo',france:'Paris',england:'London',usa:'Washington DC',china:'Beijing',japan:'Tokyo',india:'New Delhi'};
+   if(caps[cap[1]])return '🌍 Capital of '+cap[1]+' na '+caps[cap[1]]}
+ if(/teach me english|english lesson/.test(t))return '📚 Nursery ABC, Primary nouns, JHS tenses, University academic writing. Choose topic boss.';
+ if(/nursery|abc|alphabet/.test(t))return '🔤 A B C D E F G... A=Apple B=Ball C=Cat';
+ if(/colours|colors/.test(t))return '🎨 Red Blue Green Yellow Purple boss';
+ if(/tense/.test(t))return '📚 Present I eat, Past I ate, Future I will eat';
+ if(/essay/.test(t))return '✍️ Introduction, Body, Conclusion boss';
+ if(/grammar/.test(t))return '📚 Subject + Verb + Object';
+ if(/proverb/.test(t))return pick(['🇬🇭 Wisdom is like a baobab tree, one person cannot embrace it.','🇬🇭 When the music changes, so does the dance.']);
+ if(/black stars/.test(t))return '⚽ Black Stars 🇬🇭 AFCON 1963, 1965, 1978, 1982';
+ if(/music|song/.test(t))return '🎵 Highlife, Hiplife, Afrobeats boss';
+ if(/verse/.test(t))return '📖 I can do all things through Christ. Phil 4:13';
+ if(/demand|supply/.test(t))return '📈 Price up, demand down. Price up, supply up.';
+ if(/inflation/.test(t))return '💸 Prices dey rise, money value dey fall.';
+ if(/profit/.test(t)&&N.length>=2)return '💰 Profit = '+(N[0]-N[1]);
+ if(/interest/.test(t)&&N.length>=3)return '🏦 Interest = '+(N[0]*N[1]*N[2]/100).toFixed(2);
+ if(/crop|farming|farm/.test(t))return '🚜 Soil + water + sunlight = harvest';
+ var fr=t.match(/translate (\w+) to french/);
+ if(fr){var frd={hello:'Bonjour',thank:'Merci',water:'Eau',food:'Nourriture',love:'Amour',friend:'Ami'};if(frd[fr[1]])return '🇫🇷 '+frd[fr[1]]}
+ var tw=t.match(/translate (\w+) to twi/);
+ if(tw){var twd={hello:'Akwaaba',thank:'Medaase',water:'Nsuo',food:'Aduane',love:'Odo',friend:'Adamfo',money:'Sika'};if(twd[tw[1]])return '🇬🇭 '+twd[tw[1]]}
+ if(/\bhtml\b/.test(t))return '💻 HTML na skeleton of website';
+ if(/\bcss\b/.test(t))return '🎨 CSS na style and colours';
+ if(/javascript/.test(t))return '⚡ JavaScript na brain of website';
+ if(/internet/.test(t))return '🌐 Network of computers worldwide';
+
+ var mem=t.match(/remember (?:that )?(.+)/);
+ if(mem){var facts=[];try{facts=JSON.parse(localStorage.getItem('starlxFacts')||'[]')}catch(e){}facts.push(mem[1]);localStorage.setItem('starlxFacts',JSON.stringify(facts));return '💾 Saved boss: '+mem[1]}
+ if(/what do you remember/.test(t)){var f2=[];try{f2=JSON.parse(localStorage.getItem('starlxFacts')||'[]')}catch(e){}return f2.length?'💾 '+f2.join('\n'): 'Memory empty boss.'}
+ if(/clear chat|forget everything/.test(t)){localStorage.removeItem('starlxChat');localStorage.removeItem('starlxFacts');chat.innerHTML='';return '🧹 Memory clear boss.'}
+ var fav=t.match(/my favorite (\w+) is (\w+)/);
+ if(fav){localStorage.setItem('fav_'+fav[1],fav[2]);return '⭐ Saved boss.'}
+ var favq=t.match(/my favorite (\w+)/);
+ if(favq){var fv=localStorage.getItem('fav_'+favq[1]);return fv?'Your favorite '+favq[1]+' na '+fv:'You never tell me boss.'}
+
+ var calc=t.replace(/what is|calculate|solve|=/g,'').replace(/(\d)\s*x\s*(\d)/g,'$1*$2').trim();
+ if(/^[\d\s+\-*/().%]+$/.test(calc)&&/\d/.test(calc)&&/[+\-*/%]/.test(calc)){
+   try{return '🧮 '+calc+' = '+Function('return ('+calc+')')()+' boss'}catch(e){}
+ }
+ if(/ask me/.test(t))return pick(['Jollof or waakye? 🍛','Wetin be your dream job boss?']);
+ if(/\blol\b|haha/.test(t))return '😂😂 boss';
+ if(/^(yes|yeah)\b/.test(t))return 'Correct ⭐';
+ if(/^(no|nah)\b/.test(t))return 'Okay boss ⭐';
+ if(/okay|^ok$/.test(t))return 'Correct ⭐ Next move?';
+
+ var topic=t.replace(/what is|who is|where is|when is|why is|how is|tell me about|search for|search|find|explain|\?/g,'').trim();
+ if(topic.length>2){
+   try{var r3=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(topic.replace(/\s+/g,'_')));
+   if(r3.ok){var j3=await r3.json();if(j3.extract)return '🌐 I search online boss:\n\n'+j3.title+'\n'+j3.extract.slice(0,500)+'\n\nSource: Wikipedia'}}catch(e){}
+   try{var r4=await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(topic)+'&format=json&no_html=1');
+   var j4=await r4.json();if(j4.AbstractText)return '🌐 '+j4.AbstractText.slice(0,500)}catch(e){}
+   var qq=encodeURIComponent(topic);
+   return '🌐 Search here boss:\n🔍 https://www.google.com/search?q='+qq+
+   '\n📺 https://www.youtube.com/results?search_query='+qq+
+   '\n🎵 https://www.tiktok.com/search?q='+qq+
+   '\n📸 https://www.instagram.com/explore/search/keyword/?q='+qq+
+   '\n🐦 https://x.com/search?q='+qq;
+ }
+ return 'Ei boss, tell me more ⭐';
+}
+
+async function send(){
+ var t=inp.value.trim();if(!t)return;
+ add(t,true);inp.value='';
+ var wait=add('Starlx dey think... ⭐',false);
+ try{wait.textContent=await brain(t)}catch(e){wait.textContent='Error boss: '+e.message}
+ chat.scrollTop=chat.scrollHeight;
+ if(window.voiceOn)speak(wait.textContent);
+}
+function quick(t){inp.value=t;send()}
+inp.addEventListener('keydown',function(e){if(e.key==='Enter')send()});
+function listen(){
+ var R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){add('Mic no support boss, use Chrome.',false);return}
+ var r=new R();r.lang='en-GB';add('🎤 I dey listen boss...',false);
+ r.onresult=function(e){inp.value=e.results[0][0].transcript;send()};
+ r.onerror=function(){add('I no hear am boss 🎤',false)};
+ r.start();
+}
+try{
+ window.loading=true;
+ var hist=JSON.parse(localStorage.getItem('starlxChat')||'[]');
+ hist.forEach(function(m){add(m.t,m.me)});
+ window.loading=false;
+}catch(e){window.loading=false}
+add('⭐ Welcome boss! Starlx v34 don land. Ask me anything 🌐',false);
+</script>
+</body>
+</html>
