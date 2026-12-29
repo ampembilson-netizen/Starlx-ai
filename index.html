@@ -25,7 +25,7 @@ header h1{margin:0;font-size:24px}header p{margin:4px;color:#b9b9d6;font-size:13
 </style>
 </head>
 <body>
-<header><div id="orb"></div><h1>Starlx AI</h1><p>v36 Brain First, Search Last ⭐ Accra, Ghana</p></header>
+<header><div id="orb"></div><h1>Starlx AI</h1><p>v37 Gist Smart ⭐ Accra, Ghana</p></header>
 <div id="chips">
 <button onclick="quick('voice on')">🔊 Voice on</button>
 <button onclick="quick('who is Albert Einstein')">🌐 Search online</button>
@@ -227,6 +227,10 @@ async function brain(raw){
  if(/^[\d\s+\-*/().%]+$/.test(calc)&&/\d/.test(calc)&&/[+\-*/%]/.test(calc)){
    try{return '🧮 '+calc+' = '+Function('return ('+calc+')')()+' boss'}catch(e){}
  }
+ if(/good job|well done|nice one|you try/.test(t))return pick(['Thank you boss ⭐ Na we do am together.','Abi 🔥 Starlx no dey carry last.']);
+ if(/wow|amazing|nice|cool|great|awesome/.test(t))return pick(['Abi ⭐','Correct die 🔥']);
+ if(/really|serious/.test(t))return 'Really oo boss ⭐';
+ if(/i see|understand|got it/.test(t))return 'Correct boss ⭐ Next move?';
  if(/ask me/.test(t))return pick(['Jollof or waakye? 🍛','Wetin be your dream job boss?']);
  if(/\blol\b|haha/.test(t))return '😂😂 boss';
  if(/^(yes|yeah)\b/.test(t))return 'Correct ⭐';
@@ -234,6 +238,8 @@ async function brain(raw){
  if(/okay|^ok$/.test(t))return 'Correct ⭐ Next move?';
 
  if(/^[\d\s+\-*/().%]+$/.test(t))return '🧮 Try am like: 4*4/2 boss';
+ if(!/^(what|who|where|when|why|how|explain|search|tell me about|define)\b/.test(raw.toLowerCase())&&raw.indexOf('?')<0)
+   return pick(['Ei boss, tell me more ⭐','Interesting oo 😎 Continue.','Correct ⭐ Wetin next?']);
  var topic=t.replace(/what is|who is|where is|when is|why is|how is|tell me about|search for|search|find|explain|tge|the|biological name of|scientific name of|\?/g,'').trim();
  if(topic.length>2){
    var qq=encodeURIComponent(topic);
@@ -283,7 +289,7 @@ try{
  hist.forEach(function(m){add(m.t,m.me)});
  window.loading=false;
 }catch(e){window.loading=false}
-add('⭐ Welcome boss! Starlx v36 don land. Brain first, search last 🌐',false);
+add('⭐ Welcome boss! Starlx v37 don land. Gist smart, search only question 🌐',false);
 </script>
 </body>
 </html>
