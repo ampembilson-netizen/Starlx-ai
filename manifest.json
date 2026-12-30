@@ -1,14 +1,14 @@
 {
-  "name": "Starlx AI",
+  "name": "Starlx",
   "short_name": "Starlx",
-  "description": "Starlx AI, your Jarvis assistant from Ghana. Gist, plan your day, reminders, weather and voice commands.",
-  "id": "./index.html",
-  "start_url": "./index.html",
+  "description": "Starlx AI gist, school and action paddy",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f0f1a",
-  "theme_color": "#6c3ce9",
-"icons": [
-  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
-]
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
